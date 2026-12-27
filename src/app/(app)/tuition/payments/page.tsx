@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { ReceiptIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -103,7 +104,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/tuition
             ),
           },
           { header: "Amount", cell: (p) => <span className="tabular-nums">{formatVnd(p.amount)}</span> },
-          { header: "Method", cell: (p) => PAYMENT_METHOD_LABELS[p.method] },
+          { header: "Method", cell: (p) => <Trans>{PAYMENT_METHOD_LABELS[p.method]}</Trans> },
           { header: "Reference", cell: (p) => p.transaction_reference ?? "—" },
           { header: "Staff", cell: (p) => p.recorded_by_name || "—" },
           { header: "Status", cell: (p) => <PaymentStatusBadge status={p.status} /> },

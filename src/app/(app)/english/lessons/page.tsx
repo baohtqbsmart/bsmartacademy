@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { CheckIcon, NotebookTextIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -82,12 +83,12 @@ export default async function LessonsPage({ searchParams }: PageProps<"/english/
             ),
           },
           { header: "Skill", cell: (l) => <Badge variant="outline">{t(SKILL_LABELS[l.skill])}</Badge> },
-          { header: "Level", cell: (l) => (l.cefr_level ? CEFR_LABELS[l.cefr_level] : "—") },
+          { header: "Level", cell: (l) => (l.cefr_level ? <Trans>{CEFR_LABELS[l.cefr_level]}</Trans> : "—") },
           { header: "Topic", cell: (l) => l.topic ?? "—" },
           {
             header: "Activity",
             cell: (l) =>
-              isWorkSkill(l.skill) ? (l.response_mode ? RESPONSE_MODE_LABELS[l.response_mode] : "—") : `${l.exerciseCount} exercises`,
+              isWorkSkill(l.skill) ? (l.response_mode ? <Trans>{RESPONSE_MODE_LABELS[l.response_mode]}</Trans> : "—") : <Trans>{`${l.exerciseCount} exercises`}</Trans>,
           },
           studentId
             ? {
@@ -101,7 +102,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/english/
                     <span className="text-muted-foreground text-sm">{t("Not yet")}</span>
                   ),
               }
-            : { header: "Status", cell: (l) => (canWrite ? STATUS_LABELS[l.status] : "—") },
+            : { header: "Status", cell: (l) => (canWrite ? <Trans>{STATUS_LABELS[l.status]}</Trans> : "—") },
         ]}
       />
     </>

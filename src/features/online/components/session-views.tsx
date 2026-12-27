@@ -159,7 +159,7 @@ async function CalendarEntry({ session: s }: { session: SessionListItem }) {
   return (
     <Link
       href={onlineSessionPath(s.id)}
-      title={t("{title} · {value}", { title: s.title, value: STATUS_LABELS[s.status] })}
+      title={t("{title} · {value}", { title: s.title, value: t(STATUS_LABELS[s.status]) })}
       className={cn(
         "hover:bg-muted flex items-start gap-1 rounded border px-1.5 py-1 text-xs",
         s.status === "cancelled" && "text-muted-foreground line-through",

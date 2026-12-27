@@ -66,7 +66,7 @@ bsmart-academy/
    ├─ proxy.ts                    Next 16 request proxy (formerly middleware)
    ├─ app/                        routing only: thin pages, layouts, boundaries
    │  ├─ (auth)/                  public auth screens (centered card layout)
-   │  ├─ (app)/                   authenticated shell (sidebar + header)
+   │  ├─ (app)/                   authenticated shell (menu at the top)
    │  │  ├─ dashboard/
    │  │  └─ settings/profile/
    │  ├─ auth/confirm/route.ts    email link landing (invite, recovery)
@@ -78,7 +78,7 @@ bsmart-academy/
    │  └─ components/              module UI
    ├─ components/
    │  ├─ ui/                      shadcn/ui primitives (generated, lightly patched)
-   │  ├─ layout/                  app shell: sidebar, header, page header
+   │  ├─ layout/                  app shell: top menu, phone tab bar, page header
    │  └─ shared/                  cross-module building blocks
    ├─ config/                     routes, navigation, site metadata
    ├─ hooks/                      client hooks
@@ -120,7 +120,7 @@ A new module (for example `students`) is added like this:
 | Layer               | Components                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------- |
 | `components/ui`     | shadcn/ui: button, card, input, label, textarea, select, form, table, dialog, sheet, dropdown-menu, avatar, badge, alert, separator, skeleton, tooltip, sonner, sidebar, chart |
-| `components/layout` | `AppSidebar`, `UserMenu`, `ThemeToggle`, `PageHeader`                                |
+| `components/layout` | `TopNav`, `UserMenu`, `ThemeToggle`, `PageHeader`                                |
 | `components/shared` | `FormAlert`, `SubmitButton`, `UserAvatar`, `ErrorState`                              |
 
 Planned shared components, added when the first module needs them: `DataTable`
@@ -305,6 +305,11 @@ Current matrix (`tests/db/matrix.test.ts` snapshots it):
 | messages.write        |             |       | assigned |         | children |
 | reports.read          | all         | all   | assigned |         |          |
 | ai.use                | all         | all   | own      |         |          |
+| finance.read / .write | all         | all   |          |         |          |
+| support.ask           |             |       | own      | own     | own      |
+| support.manage        | all         | all   |          |         |          |
+| reviews.read          | all         | all   |          |         |          |
+| reviews.write         |             |       |          | own     |          |
 | *.write (each module) | all         | all   |          |         |          |
 | *.delete (hard)       | all         |       |          |         |          |
 
@@ -335,7 +340,7 @@ Enforcement has three layers, each necessary:
      work nor reveal the page;
    - Server Actions call `requirePermission(permission)`, which returns a typed
      FORBIDDEN error;
-   - the sidebar is derived from the same `config/access.ts` rules.
+   - the top menu is derived from the same `config/access.ts` rules.
 3. **Database (authoritative):** RLS on every table and the avatars bucket.
    Policies call `private.has_permission(code, scope)` plus relationship helpers
    (`private.teaches_student`, `private.is_parent_of`, `private.is_class_student`, …),
@@ -489,6 +494,20 @@ adds a provider with `createCheckout` + `verifyWebhook` and a webhook Route
 Handler that calls `record_payment()` with `payment_provider` and the gateway's
 event id as `external_payment_id`; the unique `(provider, provider_payment_id)`
 makes retries idempotent. No banking API is connected.
+
+**Paying by QR:** the academy enters its bank account in `/tuition/debts` → "Bank
+account & rules". `/tuition` then shows a VietQR code per invoice (`vietqr.ts`, built
+locally, no outside service). "I have transferred" creates a claim; money is only
+recorded when staff confirm it against the bank statement.
+
+**Reminders and the two-month pause** (`20261228000100_tuition_access.sql`):
+`tuition_settings` holds the rule (default: on, 2 months after the due date, never
+earlier than 14 days after installation). The state is computed, not stored, so lessons
+reopen as soon as the payment is recorded. While paused, RLS hides classes, lessons,
+assignments, tests and online sessions from the student; tuition, support, attendance
+history and the profile stay open. Staff can extend one student; a reported transfer holds
+the pause for 3 days. Reminders are in-app notifications; `/tuition/debts` also has a
+message to copy into Zalo.
 
 ## 18. Attendance
 
@@ -928,11 +947,11 @@ Vietnamese entry, or when a translation uses a placeholder the English text does
 - **Logo:** used exactly as supplied (`public/brand`); the header lockup places the unchanged
   mark and wordmark side by side. No filters or recolouring; dark surfaces use the cream tile.
 - **Look:** Playfair Display for headings, Inter for text; brown primary, cream surfaces, navy
-  accents (sidebar), green for learning progress. Default pictures are brand SVG illustrations
+  accents (public footer), green for learning progress. Default pictures are brand SVG illustrations
   (`components/brand`) until real photos are uploaded.
 - **Motion** (`motion` library, `components/motion`): page fade/slide (`(app)/template.tsx`),
   sticky shrinking header, staggered hero and cards, scroll reveal (once), progress bars that
-  fill, animated active states in the sidebar and phone tab bar. `MotionConfig
+  fill, animated active states in the top menu and phone tab bar. `MotionConfig
   reducedMotion="user"` and a CSS `prefers-reduced-motion` rule turn it all off on request.
 - **Students** get a task-first menu (`learnerNavigation`), a home screen built from their own
   data (`features/dashboard`), course cards on `/classes`, status tabs on `/assignments`, and
@@ -1024,3 +1043,29 @@ read no table except `site_settings`), `src/config/routes.test.ts` (public route
   indexed by search engines); the table itself is closed to anonymous visitors.
 
 **Tests:** `tests/db/progress.test.ts`, `src/features/progress/streak.test.ts`.
+
+## 36. Income, expenses and household-business tax
+
+- **`/finance`** compares money received (completed payments) with money spent;
+  **`/finance/expenses`** records costs. Expenses are voided with a reason, never edited.
+- **`/finance/tax`** prepares the year's figures. The rules live in one row per year of
+  `tax_settings` (thresholds, rates, reduction) and are edited from the page, because they change
+  often; `tax.ts` is pure and unit-tested. Revenue is counted when tuition falls due.
+- **Ledgers** S1a, S2a, S2b and S2c-HKD (Circular 152/2025/TT-BTC) print or export to CSV.
+  S2d (stock) and S2e (cash and bank) are not built.
+- The page prepares figures; it does not file anything. The 2% personal income tax rate for
+  teaching must be confirmed with the tax office.
+
+**Tests:** `src/features/finance/tax.test.ts`, `tests/db/finance.test.ts`.
+
+## 37. Enrolment, support and class ratings
+
+- **`/enrol`** (public) stores a `registrations` row: consent required, repeat submissions
+  limited in the database, no read access for visitors. **`/registrations`** approves it, which
+  creates the student (and parent) and optionally the enrolment in one transaction. Accounts
+  are created by the person signing up, then linked from the student page.
+- **`/support`**: FAQ (also public at `/faq`), then a thread with staff. With `AI_API_KEY` set,
+  a question first gets an answer drawn from the published FAQ only.
+- **`/reviews`**: students rate each of their classes once and may change it; only administrators read ratings.
+
+**Tests:** `tests/db/enrolment-support.test.ts`.

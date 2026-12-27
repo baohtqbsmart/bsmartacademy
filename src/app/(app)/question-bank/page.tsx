@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { LibraryBigIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -117,8 +118,8 @@ export default async function QuestionBankPage({ searchParams }: PageProps<"/que
           { header: "Type", cell: (q) => <Badge variant="outline">{tr(QUESTION_TYPE_LABELS[q.question_type])}</Badge> },
           { header: "Subject", cell: (q) => q.subject?.name ?? "—" },
           { header: "Topic", cell: (q) => q.topic ?? "—" },
-          { header: "Level", cell: (q) => (q.cefr_level ? CEFR_LABELS[q.cefr_level] : "—") },
-          { header: "Difficulty", cell: (q) => DIFFICULTY_LABELS[q.difficulty] },
+          { header: "Level", cell: (q) => (q.cefr_level ? <Trans>{CEFR_LABELS[q.cefr_level]}</Trans> : "—") },
+          { header: "Difficulty", cell: (q) => <Trans>{DIFFICULTY_LABELS[q.difficulty]}</Trans> },
           { header: "Points", cell: (q) => <span className="tabular-nums">{Number(q.points)}</span> },
           { header: "Author", cell: (q) => (q.created_by === user.id ? "You" : q.created_by_name || "—") },
         ]}

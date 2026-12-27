@@ -8,10 +8,11 @@ Education management and online teaching platform for BSmart Academy (Vietnam). 
 five roles — super administrator, administrator, teacher, parent, student — covering:
 
 - people and classes: users and roles, students, parents, courses, classes, enrolments, schedule
-- operations: attendance, tuition plans, invoices and payments, reports and admin dashboard
+- operations: online enrolment, attendance, tuition with QR payment, reminders and a two-month pause,
+  income and expenses, household-business tax figures and ledgers, reports
 - teaching: assignments, question bank and tests, English learning (vocabulary, lessons,
   writing and speaking), online classes, lesson designer, material library, AI teaching assistant
-- families: progress analytics, parent portal, announcements, notifications, messages
+- families: progress analytics, parent portal, announcements, notifications, messages, FAQ and support
 
 Accounts are invite-only. Every permission is enforced in PostgreSQL (row-level security and
 checked database functions); the UI only hides what the database would refuse anyway.

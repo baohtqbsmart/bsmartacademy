@@ -79,7 +79,7 @@ export default async function ClassAttendancePage({ params, searchParams }: Page
       </Link>
       <PageHeader
         title={t("Attendance")}
-        description={t("{name} · {value}", { name: klass.name, value: DELIVERY_MODE_LABELS[klass.delivery_mode] })}
+        description={t("{name} · {value}", { name: klass.name, value: t(DELIVERY_MODE_LABELS[klass.delivery_mode]) })}
         actions={
           <Button variant="outline" asChild>
             <Link href={`${routes.attendance}?class=${klass.id}`}>{t("Class report")}</Link>

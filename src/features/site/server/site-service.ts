@@ -2,7 +2,7 @@ import "server-only"
 
 import type { z } from "zod"
 
-import type { siteSettingsSchema, subjectWebsiteSchema, testimonialSchema } from "@/features/site/schemas"
+import type { achievementSchema, siteSettingsSchema, subjectWebsiteSchema, testimonialSchema } from "@/features/site/schemas"
 import { AppError, fromPostgrestError } from "@/lib/errors"
 import type { DbClient } from "@/lib/supabase/types"
 
@@ -121,5 +121,29 @@ export async function setSubjectWebsite(db: DbClient, input: z.output<typeof sub
     new_image_path: input.imagePath,
     new_show: input.showOnWebsite,
   })
+  if (error) throw fromPostgrestError(error)
+}
+
+// ---- Achievements ------------------------------------------------------------
+
+export type Achievement = { id: string; value: string; label: string; detail: string; is_published: boolean; sort_order: number }
+
+/** Published ones for visitors; RLS adds drafts for website editors, so the home page filters. */
+export async function listAchievements(db: DbClient, options: { publishedOnly?: boolean } = {}): Promise<Achievement[]> {
+  let query = db.from("achievements").select("id, value, label, detail, is_published, sort_order").order("sort_order").order("created_at")
+  if (options.publishedOnly) query = query.eq("is_published", true)
+  const { data, error } = await query
+  if (error) throw fromPostgrestError(error)
+  return data
+}
+
+export async function saveAchievement(db: DbClient, input: z.output<typeof achievementSchema>) {
+  const row = { value: input.value, label: input.label, detail: input.detail, is_published: input.isPublished, sort_order: input.sortOrder }
+  const { error } = input.id ? await db.from("achievements").update(row).eq("id", input.id) : await db.from("achievements").insert(row)
+  if (error) throw fromPostgrestError(error)
+}
+
+export async function deleteAchievement(db: DbClient, id: string) {
+  const { error } = await db.from("achievements").delete().eq("id", id)
   if (error) throw fromPostgrestError(error)
 }

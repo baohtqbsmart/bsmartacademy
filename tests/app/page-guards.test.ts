@@ -29,8 +29,9 @@ function routeOf(file: string) {
 const routeKeyByPath = Object.fromEntries(Object.entries(routes).map(([key, value]) => [value, key]))
 // Pages every signed-in user may open (still behind requireUser in the layout).
 // Shared designs: the share token is the key; the page still requires sign-in.
+// Help: everyone may ask; RLS shows staff the inbox and others only their own.
 // Notifications: every user has their own (RLS: user_id = caller).
-const OPEN_TO_ALL_SIGNED_IN = [routes.dashboard, routes.profile, routes.designShared, routes.notifications, routes.notificationSettings]
+const OPEN_TO_ALL_SIGNED_IN = [routes.dashboard, routes.profile, routes.designShared, routes.notifications, routes.notificationSettings, routes.support, routes.supportRequest]
 
 describe("protected pages", () => {
   const pages = findPages(appDir).map((file) => ({ file, route: routeOf(file) }))

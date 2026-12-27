@@ -7,9 +7,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Trans } from "@/i18n/client"
 
 export type Column<T> = {
-  /** Column header; may be a sortable header link. */
+  /** Column header, translated when it is text; may be a sortable header link. */
   header: React.ReactNode
   /** Stable key; required when `header` is not a string. */
   key?: string
@@ -37,7 +38,7 @@ export function SimpleTable<T>({ rows, columns, rowKey, empty, footer }: SimpleT
             <TableRow>
               {columns.map((column) => (
                 <TableHead key={keyOf(column)} className={column.className}>
-                  {column.header}
+                  {typeof column.header === "string" ? <Trans>{column.header}</Trans> : column.header}
                 </TableHead>
               ))}
             </TableRow>

@@ -14,7 +14,7 @@ import { SUBJECT_ICON_COMPONENTS, SubjectArt, subjectIcon } from "@/components/b
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal"
 import { Button } from "@/components/ui/button"
 import { programPath, routes } from "@/config/routes"
-import type { WebsiteSubject } from "@/features/site/server/site-service"
+import type { Achievement, WebsiteSubject } from "@/features/site/server/site-service"
 import { getT } from "@/i18n/server"
 import { publicMediaUrl } from "@/lib/public-media"
 
@@ -148,6 +148,29 @@ export async function Testimonials({ items }: { items: { id: string; author_name
   )
 }
 
+/** Real figures and awards entered by the academy; hidden until one is published. */
+export async function Achievements({ items }: { items: Achievement[] }) {
+  if (items.length === 0) return null
+  const t = await getT()
+  return (
+    <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 sm:px-6">
+      <Reveal className="grid gap-2">
+        <h2 className="text-3xl font-semibold sm:text-4xl">{t("Our achievements")}</h2>
+        <p className="text-muted-foreground">{t("What our students and teachers have reached together.")}</p>
+      </Reveal>
+      <Stagger inView className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((item) => (
+          <StaggerItem key={item.id} className="border-primary/40 grid content-start gap-1 border-t-2 pt-4">
+            <span className="font-heading text-primary text-4xl font-semibold">{item.value}</span>
+            <span className="font-semibold">{item.label}</span>
+            {item.detail && <span className="text-muted-foreground text-sm">{item.detail}</span>}
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </section>
+  )
+}
+
 export async function CallToAction() {
   const t = await getT()
   return (
@@ -158,7 +181,7 @@ export async function CallToAction() {
         <p className="mx-auto max-w-xl text-white/80">{t("Find the right course, or talk to us and we will help you choose.")}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className="h-12 bg-[var(--brand-beige)] px-6 text-[#2a1d12] hover:bg-[var(--brand-beige)]/90">
-            <Link href={routes.programs}>{t("Explore courses")}</Link>
+            <Link href={routes.enrol}>{t("Register for a course")}</Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="h-12 border-white/40 bg-transparent px-6 text-white hover:bg-white/10">
             <Link href={routes.contact}>{t("Contact us")}</Link>

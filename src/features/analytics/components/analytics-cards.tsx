@@ -165,7 +165,7 @@ export async function SourceTable({ rows }: { rows: ({ source: keyof typeof SOUR
           {rows.map((r) => (
             <tr key={r.source} className="border-t">
               <td className="py-2 font-medium">{t(SOURCES[r.source].label)}</td>
-              <td className="text-muted-foreground py-2 text-xs">{SOURCES[r.source].marking}</td>
+              <td className="text-muted-foreground py-2 text-xs">{t(SOURCES[r.source].marking)}</td>
               <td className="py-2 text-right">{r.results}</td>
               <td className="py-2 text-right">
                 {pct(r.averagePercent)}
@@ -209,8 +209,8 @@ export async function ResultsTable({ results }: { results: Result[] }) {
               <td className="py-2 whitespace-nowrap">{formatDate(r.occurredOn)}</td>
               <td className="py-2">{t(r.title)}</td>
               <td className="text-muted-foreground py-2 text-xs">
-                {SOURCES[r.source]?.label ?? r.source}
-                {r.skill && ` · ${SKILL_NAMES[r.skill as keyof typeof SKILL_NAMES] ?? r.skill.replaceAll("_", " ")}`}
+                {t(SOURCES[r.source]?.label ?? r.source)}
+                {r.skill && ` · ${t(SKILL_NAMES[r.skill as keyof typeof SKILL_NAMES] ?? r.skill.replaceAll("_", " "))}`}
               </td>
               <td className="py-2 text-right whitespace-nowrap">{t(rawScore(r))}</td>
               <td className="py-2 text-right">{r.band !== null ? <span className="text-muted-foreground text-xs">{t("band, no %")}</span> : `${r.percent}%`}</td>
@@ -220,7 +220,7 @@ export async function ResultsTable({ results }: { results: Result[] }) {
                     {t("Teacher{value}", { value: r.assessor ? `: ${r.assessor}` : "" })}
                   </Badge>
                 ) : (
-                  <span className="text-muted-foreground">{ASSESSED_BY_LABELS[r.assessedBy] ?? r.assessedBy}</span>
+                  <span className="text-muted-foreground">{t(ASSESSED_BY_LABELS[r.assessedBy] ?? r.assessedBy)}</span>
                 )}
               </td>
             </tr>
@@ -251,8 +251,8 @@ export async function Definitions({ group = false }: { group?: boolean }) {
         <dl className="grid gap-1.5 sm:grid-cols-2">
           {items.map(([term, text]) => (
             <div key={term}>
-              <dt className="font-medium">{term}</dt>
-              <dd className="text-muted-foreground text-xs">{text}</dd>
+              <dt className="font-medium">{t(term)}</dt>
+              <dd className="text-muted-foreground text-xs">{t(text)}</dd>
             </div>
           ))}
         </dl>

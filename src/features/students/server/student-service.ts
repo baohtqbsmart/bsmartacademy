@@ -77,7 +77,7 @@ export async function getStudentProfile(db: DbClient, studentId: string) {
        english_level_code, target_level_code,
        english_level:english_levels!students_english_level_code_fkey(name, cefr),
        target_level:english_levels!students_target_level_code_fkey(name, cefr),
-       student_parents(relationship, is_primary_contact, parent:parents(id, full_name, phone, email)),
+       student_parents(relationship, is_primary_contact, parent:parents(id, full_name, phone, email, profile_id)),
        enrollments(id, status, enrolled_on, ended_on,
          class:classes(id, code, name, status, start_date, end_date, course:courses(name)))`
     )

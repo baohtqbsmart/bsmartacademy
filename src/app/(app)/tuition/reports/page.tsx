@@ -86,7 +86,7 @@ export default async function TuitionReportsPage({ searchParams }: PageProps<"/t
             <CardTitle>{t("Collected by payment method")}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
-            <MethodChart data={report.methods.map((m) => ({ label: PAYMENT_METHOD_LABELS[m.method], amount: m.amount }))} />
+            <MethodChart data={report.methods.map((m) => ({ label: t(PAYMENT_METHOD_LABELS[m.method]), amount: m.amount }))} />
             <table className="w-full text-sm">
               <tbody className="tabular-nums">
                 {report.methods.map((m) => (

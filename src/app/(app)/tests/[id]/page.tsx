@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { ArrowLeftIcon, ClockIcon, PencilIcon, PlayIcon, UsersIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -121,11 +122,11 @@ async function Settings({ test }: { test: TestDetail }) {
   const items = [
     ["Opens", formatDateTime(test.available_from)],
     ["Closes", formatDateTime(test.available_until)],
-    ["Time limit", test.time_limit_minutes ? `${test.time_limit_minutes} minutes` : "None"],
+    ["Time limit", test.time_limit_minutes ? t(`${test.time_limit_minutes} minutes`) : t("None")],
     ["Attempts", String(test.max_attempts)],
     ["Total score", String(Number(test.total_score))],
-    ["Order", [test.shuffle_questions && "questions shuffled", test.shuffle_options && "options shuffled"].filter(Boolean).join(", ") || "Fixed"],
-    ["Answers shown", REVIEW_POLICY_LABELS[test.review_policy]],
+    ["Order", [test.shuffle_questions && t("questions shuffled"), test.shuffle_options && t("options shuffled")].filter(Boolean).join(", ") || t("Fixed")],
+    ["Answers shown", t(REVIEW_POLICY_LABELS[test.review_policy])],
     ["Set by", test.created_by_name || "—"],
   ]
   return (
@@ -355,7 +356,7 @@ async function AnalyticsView({ test }: { test: TestDetail }) {
           columns={[
             { header: "#", cell: (s) => <span className="tabular-nums">{s.question_position}</span> },
             { header: "Question", cell: (s) => <span className="line-clamp-2 max-w-sm whitespace-normal">{s.prompt}</span> },
-            { header: "Type", cell: (s) => QUESTION_TYPE_LABELS[s.question_type] },
+            { header: "Type", cell: (s) => <Trans>{QUESTION_TYPE_LABELS[s.question_type]}</Trans> },
             {
               header: "Average",
               cell: (s) =>
@@ -428,7 +429,7 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
         <CardTitle>{isStudent ? t("Your attempts") : t("Attempts")}</CardTitle>
         <CardDescription>
           {isStudent && t("{mine} of {max_attempts} used. ", { mine, max_attempts: test.max_attempts })}
-          {t("Answers and marks per question are shown {value}.", { value: REVIEW_POLICY_LABELS[test.review_policy].toLowerCase() })}
+          {t("Answers and marks per question are shown {value}.", { value: t(REVIEW_POLICY_LABELS[test.review_policy]).toLowerCase() })}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">

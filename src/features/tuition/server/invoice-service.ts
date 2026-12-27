@@ -55,7 +55,13 @@ export async function getInvoice(db: DbClient, invoiceId: string) {
 export async function createInvoice(db: DbClient, input: z.output<typeof invoiceSchema>) {
   const { data, error } = await db
     .from("invoices")
-    .insert({ student_id: input.studentId, description: input.description, amount: input.amount, due_date: input.dueDate })
+    .insert({
+      student_id: input.studentId,
+      description: input.description,
+      amount: input.amount,
+      due_date: input.dueDate,
+      revenue_category: input.revenueCategory,
+    })
     .select("id")
     .single()
   if (error) throw fromPostgrestError(error)

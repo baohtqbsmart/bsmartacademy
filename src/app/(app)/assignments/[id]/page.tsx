@@ -143,13 +143,13 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
 async function Details({ assignment }: { assignment: AssignmentDetail }) {
   const t = await getT()
   const items = [
-    ["Type", ASSIGNMENT_TYPE_LABELS[assignment.assignment_type]],
-    ["Skill", assignment.skill ? SKILL_LABELS[assignment.skill] : "—"],
+    ["Type", t(ASSIGNMENT_TYPE_LABELS[assignment.assignment_type])],
+    ["Skill", assignment.skill ? t(SKILL_LABELS[assignment.skill]) : "—"],
     ["Due", formatDateTime(assignment.due_at)],
-    ["Time limit", assignment.time_limit_minutes ? `${assignment.time_limit_minutes} minutes` : "None"],
+    ["Time limit", assignment.time_limit_minutes ? t(`${assignment.time_limit_minutes} minutes`) : t("None")],
     ["Maximum score", String(Number(assignment.max_score))],
-    ["Late work", assignment.allow_late ? "Accepted (marked late)" : "Not accepted"],
-    ["File upload", assignment.requires_file ? "Required" : "Optional"],
+    ["Late work", t(assignment.allow_late ? "Accepted (marked late)" : "Not accepted")],
+    ["File upload", t(assignment.requires_file ? "Required" : "Optional")],
     ["Set by", assignment.created_by_name || "—"],
   ]
   return (
@@ -212,7 +212,7 @@ async function TeacherSections({ assignmentId, assignment }: { assignmentId: str
                         {index + 1}. {q.prompt}
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        {t("{value} · {number} pt", { value: QUESTION_KIND_LABELS[q.kind], number: Number(q.points) })}
+                        {t("{value} · {number} pt", { value: t(QUESTION_KIND_LABELS[q.kind]), number: Number(q.points) })}
                       </p>
                       {q.options && (
                         <ul className="grid gap-0.5">

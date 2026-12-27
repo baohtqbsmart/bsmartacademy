@@ -9,6 +9,7 @@ import { ENROLLMENT_STATUS, GENDER_LABELS, RELATIONSHIP_LABELS } from "@/config/
 import { archiveFeedbackAction, unlinkParentAction } from "@/features/students/actions"
 import { FeedbackForm } from "@/features/students/components/feedback-form"
 import { EnrollDialog, EnrollmentActions } from "@/features/enrollments/components/enrollment-dialogs"
+import { LinkAccountDialog } from "@/features/registrations/components/registration-actions"
 import { LinkParentDialog } from "@/features/students/components/student-dialogs"
 import type { StudentProfile } from "@/features/students/server/student-service"
 import { formatDate, formatDateRange } from "@/lib/format"
@@ -37,12 +38,15 @@ export async function StudentOverview({
   student,
   canEditStudent,
   canManageEnrollments,
+  canLinkAccounts,
   parentOptions,
   classOptions,
 }: {
   student: StudentProfile
   canEditStudent: boolean
   canManageEnrollments: boolean
+  /** Give sign-in accounts to the student and parents. */
+  canLinkAccounts: boolean
   parentOptions: Option[]
   classOptions: Option[]
 }) {
@@ -55,6 +59,11 @@ export async function StudentOverview({
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>{t("Student details")}</CardTitle>
+          {canLinkAccounts && !student.profile_id && (
+            <CardAction>
+              <LinkAccountDialog person={{ studentId: student.id }} name={student.full_name} email={student.email} />
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -63,7 +72,7 @@ export async function StudentOverview({
             </Detail>
             <Detail label={t("Full name")}>{student.full_name}</Detail>
             <Detail label={t("Date of birth")}>{formatDate(student.date_of_birth)}</Detail>
-            <Detail label={t("Gender")}>{student.gender && GENDER_LABELS[student.gender]}</Detail>
+            <Detail label={t("Gender")}>{student.gender && t(GENDER_LABELS[student.gender])}</Detail>
             <Detail label={t("Phone")}>{student.phone}</Detail>
             <Detail label={t("Email")}>{student.email}</Detail>
             <Detail label={t("Address")}>{student.address}</Detail>
@@ -110,6 +119,11 @@ export async function StudentOverview({
                         {t(RELATIONSHIP_LABELS[link.relationship])}
                         {link.parent!.phone && ` · ${link.parent!.phone}`}
                       </span>
+                      {canLinkAccounts && !link.parent!.profile_id && (
+                        <span className="pt-1">
+                          <LinkAccountDialog person={{ parentId: link.parent!.id }} name={link.parent!.full_name} email={link.parent!.email} />
+                        </span>
+                      )}
                     </div>
                     {canEditStudent && (
                       <ConfirmActionButton

@@ -34,12 +34,16 @@ import {
   UsersIcon,
   UsersRoundIcon,
   AwardIcon,
-  BellIcon,
   BookMarkedIcon,
   ScrollTextIcon,
   GlobeIcon,
   NewspaperIcon,
-  SettingsIcon,
+  ReceiptIcon,
+  LandmarkIcon,
+  LifeBuoyIcon,
+  ClipboardPenIcon,
+  StarIcon,
+  PiggyBankIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -59,7 +63,7 @@ export type NavSection = {
 }
 
 /**
- * Sidebar navigation. Add an entry only when the route exists. Visibility is
+ * Top menu: one dropdown per section. Add an entry only when the route exists. Visibility is
  * derived from config/access.ts, the same rules the pages enforce.
  */
 export const navigation: NavSection[] = [
@@ -79,6 +83,7 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Announcements", href: routes.announcements, icon: MegaphoneIcon },
       { title: "Messages", href: routes.messages, icon: MessagesSquareIcon },
+      { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
     ],
   },
   {
@@ -111,9 +116,11 @@ export const navigation: NavSection[] = [
   {
     label: "People",
     items: [
+      { title: "Registrations", href: routes.registrations, icon: ClipboardPenIcon },
       { title: "Students", href: routes.students, icon: GraduationCapIcon },
       { title: "Parents", href: routes.parents, icon: UsersRoundIcon },
       { title: "Teachers", href: routes.teachers, icon: UsersIcon },
+      { title: "Class ratings", href: routes.classReviews, icon: StarIcon },
     ],
   },
   {
@@ -121,11 +128,14 @@ export const navigation: NavSection[] = [
     items: [
       { title: "Tuition", href: routes.tuition, icon: WalletIcon },
       { title: "Student tuition", href: routes.tuitionStudents, icon: ReceiptTextIcon },
-      { title: "Outstanding fees", href: `${routes.invoices}?status=outstanding`, icon: AlarmClockIcon },
+      { title: "Overdue & reminders", href: routes.tuitionDebts, icon: AlarmClockIcon },
       { title: "Invoices", href: routes.invoices, icon: FileTextIcon },
       { title: "Payments", href: routes.payments, icon: BanknoteIcon },
       { title: "Tuition plans", href: routes.tuitionPlans, icon: TagsIcon },
-      { title: "Reports", href: routes.tuitionReports, icon: ChartColumnIcon },
+      { title: "Tuition report", href: routes.tuitionReports, icon: ChartColumnIcon },
+      { title: "Income & expenses", href: routes.finance, icon: PiggyBankIcon },
+      { title: "Expenses", href: routes.expenses, icon: ReceiptIcon },
+      { title: "Household tax", href: routes.tax, icon: LandmarkIcon },
     ],
   },
   {
@@ -135,13 +145,6 @@ export const navigation: NavSection[] = [
       { title: "Website", href: routes.website, icon: GlobeIcon },
       { title: "Articles", href: routes.adminArticles, icon: NewspaperIcon },
       { title: "Audit log", href: routes.audit, icon: ScrollTextIcon },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { title: "Notifications", href: routes.notifications, icon: BellIcon },
-      { title: "Settings", href: routes.profile, icon: SettingsIcon },
     ],
   },
 ]
@@ -181,13 +184,7 @@ export const learnerNavigation: NavSection[] = [
       { title: "Attendance", href: routes.attendance, icon: CalendarCheckIcon },
       { title: "Tuition", href: routes.tuition, icon: WalletIcon },
       { title: "Announcements", href: routes.announcements, icon: MegaphoneIcon },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { title: "Notifications", href: routes.notifications, icon: BellIcon },
-      { title: "Settings", href: routes.profile, icon: SettingsIcon },
+      { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
     ],
   },
 ]
@@ -201,13 +198,8 @@ export const memberNavigation: NavSection[] = [
       { title: "Free lessons", href: routes.resources, icon: NotebookTextIcon },
       { title: "Dictionary", href: routes.dictionary, icon: BookMarkedIcon },
       { title: "Courses", href: routes.programs, icon: BookOpenIcon },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { title: "Notifications", href: routes.notifications, icon: BellIcon },
-      { title: "Settings", href: routes.profile, icon: SettingsIcon },
+      { title: "Register for a course", href: routes.enrol, icon: ClipboardPenIcon },
+      { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
     ],
   },
 ]

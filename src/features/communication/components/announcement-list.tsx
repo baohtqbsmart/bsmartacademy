@@ -20,7 +20,7 @@ export async function AnnouncementList({ items, canArchive, compact = false }: {
                 {a.pinned && <PinIcon className="size-4" aria-label={t("Pinned")} />}
                 {a.title}
                 <Badge variant="outline" className="font-normal">
-                  {a.audience === "class" ? a.class?.name ?? t("Class") : AUDIENCE_LABELS[a.audience]}
+                  {a.audience === "class" ? a.class?.name ?? t("Class") : t(AUDIENCE_LABELS[a.audience])}
                 </Badge>
                 {a.archived_at && <Badge variant="secondary">{t("Archived")}</Badge>}
                 {a.expired && !a.archived_at && <Badge variant="secondary">{t("Expired")}</Badge>}

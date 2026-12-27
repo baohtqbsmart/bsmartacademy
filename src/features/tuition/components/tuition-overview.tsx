@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { FileTextIcon, ReceiptIcon, WalletIcon } from "lucide-react"
 import Link from "next/link"
 
@@ -111,7 +112,7 @@ export async function TuitionOverview({ tuitions, discounts, invoices, payments,
                 ),
             },
             ...(showStudent ? [studentColumn<InvoiceListRow>()] : []),
-            { header: "Description", cell: (i) => <span className="whitespace-normal">{i.description}</span> },
+            { header: "Description", cell: (i) => <span className="block min-w-48 whitespace-normal">{i.description}</span> },
             { header: "Due", cell: (i) => formatDate(i.due_date) },
             { header: "Amount", cell: (i) => money(i.amount) },
             { header: "Paid", cell: (i) => money(i.paid) },
@@ -140,7 +141,7 @@ export async function TuitionOverview({ tuitions, discounts, invoices, payments,
             { header: "Date", cell: (p) => formatDate(p.paid_on) },
             { header: "Invoice", cell: (p) => <span className="font-mono text-xs">{p.invoice?.invoice_number}</span> },
             { header: "Amount", cell: (p) => money(p.amount) },
-            { header: "Method", cell: (p) => PAYMENT_METHOD_LABELS[p.method] },
+            { header: "Method", cell: (p) => <Trans>{PAYMENT_METHOD_LABELS[p.method]}</Trans> },
             { header: "Status", cell: (p) => <PaymentStatusBadge status={p.status} /> },
           ]}
         />

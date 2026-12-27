@@ -7,16 +7,18 @@ import { SimpleTable } from "@/components/shared/simple-table"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { invoicePath, routes } from "@/config/routes"
+import { PayCard } from "@/features/tuition/components/pay-dialog"
 import { PaymentStatusBadge } from "@/features/tuition/components/payment-status-badge"
 import { MonthlyRevenueChart } from "@/features/tuition/components/revenue-charts"
 import { StatTiles } from "@/components/shared/stat-tiles"
 import { TuitionOverview } from "@/features/tuition/components/tuition-overview"
+import { buildPaymentRequests, getTuitionSettings, listClaims } from "@/features/tuition/server/followup-service"
 import { listInvoices } from "@/features/tuition/server/invoice-service"
 import { loadTuitionOverview } from "@/features/tuition/server/overview-service"
 import { loadTuitionReport } from "@/features/tuition/server/report-service"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
-import { todayInAcademy } from "@/lib/dates"
+import { addDays, todayInAcademy } from "@/lib/dates"
 import { formatDate } from "@/lib/format"
 import { formatVnd } from "@/lib/money"
 import { firstParam } from "@/lib/search-params"
@@ -35,7 +37,13 @@ export default async function TuitionPage({ searchParams }: PageProps<"/tuition"
 
   // Students and parents: their own / their children's tuition only (RLS).
   if (!can(user.permissions, "tuition.read", ["all"])) {
-    const overview = await loadTuitionOverview(db)
+    const [overview, settings, claims] = await Promise.all([loadTuitionOverview(db), getTuitionSettings(db), listClaims(db, { status: "pending" })])
+    const requests = await buildPaymentRequests(settings, overview.invoices)
+    const claimed = new Set(claims.map((c) => c.invoice_id))
+    // Instalments due within a month come first; later ones can be paid early.
+    const soon = addDays(todayInAcademy(), 30)
+    const dueNow = requests.filter((r, i) => i === 0 || r.dueDate <= soon)
+    const later = requests.slice(dueNow.length)
     const isParent = can(user.permissions, "tuition.read", ["children"])
     return (
       <>
@@ -43,6 +51,26 @@ export default async function TuitionPage({ searchParams }: PageProps<"/tuition"
           title={t("Tuition")}
           description={isParent ? t("Your children's tuition, invoices and receipts.") : t("Your tuition, invoices and receipts.")}
         />
+        {requests.length > 0 && (
+          <section className="grid gap-2">
+            <h2 className="font-semibold">{t("To pay")}</h2>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {dueNow.map((request) => (
+                <PayCard key={request.invoiceId} request={request} pending={claimed.has(request.invoiceId)} showStudent={isParent} />
+              ))}
+            </div>
+            {later.length > 0 && (
+              <details>
+                <summary className="text-muted-foreground cursor-pointer py-1 text-sm">{t("Pay later instalments early ({n})", { n: later.length })}</summary>
+                <div className="mt-2 grid gap-3 lg:grid-cols-2">
+                  {later.map((request) => (
+                    <PayCard key={request.invoiceId} request={request} pending={claimed.has(request.invoiceId)} showStudent={isParent} />
+                  ))}
+                </div>
+              </details>
+            )}
+          </section>
+        )}
         <TuitionOverview {...overview} showStudent={isParent} />
       </>
     )

@@ -167,6 +167,7 @@ export default async function StudentProfilePage({ params, searchParams }: PageP
           student={student}
           canEditStudent={canEditStudent}
           canManageEnrollments={canManageEnrollments}
+          canLinkAccounts={canEditStudent && can(user.permissions, "users.manage")}
           parentOptions={parentOptions.map((p) => ({ id: p.id, label: p.phone ? `${p.full_name} · ${p.phone}` : p.full_name }))}
           classOptions={classChoices}
         />

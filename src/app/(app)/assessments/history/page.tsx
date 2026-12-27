@@ -95,7 +95,7 @@ async function StudentHistory({ history }: { history: HistoryRow[] }) {
           return (
             <Card key={kind}>
               <CardHeader>
-                <CardTitle>{t("{value} by criterion", { value: KIND_LABELS[kind] })}</CardTitle>
+                <CardTitle>{t("{value} by criterion", { value: t(KIND_LABELS[kind]) })}</CardTitle>
                 <CardDescription>{t("Average share of each criterion's maximum; weakest first.")}</CardDescription>
               </CardHeader>
               <CardContent>

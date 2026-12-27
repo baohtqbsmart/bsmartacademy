@@ -77,7 +77,7 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
                 <Link href={routes.login}>{t("Sign in")}</Link>
               </Button>
               <Button asChild>
-                <Link href={routes.register}>{t("Sign up")}</Link>
+                <Link href={routes.enrol}>{t("Register for a course")}</Link>
               </Button>
             </>
           )}
@@ -121,8 +121,8 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
               ) : (
                 <>
                   <Button asChild>
-                    <Link href={routes.register} onClick={() => setOpen(false)}>
-                      {t("Sign up")}
+                    <Link href={routes.enrol} onClick={() => setOpen(false)}>
+                      {t("Register for a course")}
                     </Link>
                   </Button>
                   <Button asChild variant="outline">

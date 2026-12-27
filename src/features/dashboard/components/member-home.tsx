@@ -47,7 +47,7 @@ export async function MemberHome({ lessons, articles }: { lessons: PublicLessonI
             <Link href={routes.programs}>{t("Explore courses")}</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href={routes.contact}>{t("Contact us to enrol")}</Link>
+            <Link href={routes.enrol}>{t("Register for a course")}</Link>
           </Button>
         </CardContent>
       </Card>

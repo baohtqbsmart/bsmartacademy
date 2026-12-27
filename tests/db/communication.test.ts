@@ -260,7 +260,7 @@ describe("reminders created when the app opens", () => {
     })
   })
 
-  it("tuition due within a week reaches the parent, not the student", async () => {
+  it("tuition due within a week reaches the parent and the student", async () => {
     await as(db, ids.admin, async (tx) => {
       await tx.query("insert into public.invoices (student_id, description, amount, due_date) values ($1, 'Học phí tháng 10', 1500000, private.academy_today() + 3)", [studentIds.HS001])
       await switchUser(tx, ids.lan)
@@ -268,7 +268,7 @@ describe("reminders created when the app opens", () => {
       expect(await rows(tx, "select 1 from public.notifications where kind = 'tuition_due' and title like '%' and student_id = $1", [studentIds.HS001])).toBeGreaterThanOrEqual(1)
       await switchUser(tx, ids.huy)
       await tx.query("select public.sync_my_notifications()")
-      expect(await rows(tx, "select 1 from public.notifications where kind = 'tuition_due'")).toBe(0)
+      expect(await rows(tx, "select 1 from public.notifications where kind = 'tuition_due'")).toBeGreaterThanOrEqual(1)
     })
   })
 })

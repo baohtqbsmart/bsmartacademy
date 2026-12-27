@@ -20,12 +20,23 @@ const TITLE_PREFIXES = [
   "Enrolled",
   "Tuition overdue",
   "Tuition due",
+  "Tuition reminder",
+  "Transfer reported",
+  "Transfer not found",
+  "Payment received",
+  "Learning paused",
+  "Learning will pause soon",
+  "New registration",
+  "Help answered",
+  "Help needed",
 ] as const
 
 const FIXED_BODIES = [
   "Marked absent by the class teacher. Contact the teacher if this is wrong.",
   "Check the new weekly times.",
   "The class now appears in the timetable and class list.",
+  "Thank you! The receipt is on the tuition page.",
+  "Pay the overdue tuition to continue.",
 ] as const
 
 export function translateNotificationTitle(t: TFunction, title: string): string {
@@ -49,5 +60,7 @@ export function translateNotificationBody(t: TFunction, body: string): string {
   if (due) return t("Due {dateTime}", { dateTime: due[1] })
   const tuition = /^([\d.,]+) đ due (\d{2}\/\d{2}\/\d{4})$/.exec(body)
   if (tuition) return t("{amount} đ due {date}", { amount: tuition[1], date: tuition[2] })
+  const pause = /^Pay before (\d{2}\/\d{2}\/\d{4}) to keep learning\.$/.exec(body)
+  if (pause) return t("Pay before {date} to keep learning.", { date: pause[1] })
   return body
 }

@@ -21,6 +21,672 @@ export type Database = {
   }
   public: {
     Tables: {
+      tuition_settings: {
+        Row: {
+          bank_account: string | null
+          bank_bin: string | null
+          bank_holder: string | null
+          bank_name: string | null
+          id: boolean
+          pause_after_months: number
+          pause_enabled: boolean
+          pause_from: string
+          updated_at: string
+        }
+        Insert: {
+          bank_account?: string | null
+          bank_bin?: string | null
+          bank_holder?: string | null
+          bank_name?: string | null
+          id?: boolean
+          pause_after_months?: number
+          pause_enabled?: boolean
+          pause_from?: string
+          updated_at?: string
+        }
+        Update: {
+          bank_account?: string | null
+          bank_bin?: string | null
+          bank_holder?: string | null
+          bank_name?: string | null
+          id?: boolean
+          pause_after_months?: number
+          pause_enabled?: boolean
+          pause_from?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tuition_extensions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string
+          extended_until: string
+          id: string
+          reason: string
+          student_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          extended_until: string
+          id?: string
+          reason: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string
+          extended_until?: string
+          id?: string
+          reason?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tuition_extensions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tuition_extensions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "student_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tuition_extensions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_claims: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_id: string
+          payment_id: string | null
+          reference: string | null
+          reject_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["payment_claim_status"]
+          student_id: string
+          transferred_on: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id: string
+          payment_id?: string | null
+          reference?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["payment_claim_status"]
+          student_id: string
+          transferred_on: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string
+          payment_id?: string | null
+          reference?: string | null
+          reject_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["payment_claim_status"]
+          student_id?: string
+          transferred_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_claims_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "student_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_claims_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expenses: {
+        Row: {
+          amount: number
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at: string
+          description: string
+          document_number: string | null
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          payee: string | null
+          recorded_by: string | null
+          recorded_by_name: string
+          spent_on: string
+          status: Database["public"]["Enums"]["payment_status"]
+          void_reason: string | null
+          voided_at: string | null
+          voucher_number: string
+        }
+        Insert: {
+          amount: number
+          category: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          description: string
+          document_number?: string | null
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          payee?: string | null
+          recorded_by?: string | null
+          recorded_by_name?: string
+          spent_on: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          void_reason?: string | null
+          voided_at?: string | null
+          voucher_number: string
+        }
+        Update: {
+          amount?: number
+          category?: Database["public"]["Enums"]["expense_category"]
+          created_at?: string
+          description?: string
+          document_number?: string | null
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          payee?: string | null
+          recorded_by?: string | null
+          recorded_by_name?: string
+          spent_on?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          void_reason?: string | null
+          voided_at?: string | null
+          voucher_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_profile: {
+        Row: {
+          address: string | null
+          business_name: string | null
+          id: boolean
+          owner_name: string | null
+          tax_code: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          business_name?: string | null
+          id?: boolean
+          owner_name?: string | null
+          tax_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          business_name?: string | null
+          id?: boolean
+          owner_name?: string | null
+          tax_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tax_settings: {
+        Row: {
+          basis: string
+          cashless_from: number
+          exempt_threshold: number
+          income_low_max: number
+          income_mid_max: number
+          income_rate_high: number
+          income_rate_low: number
+          income_rate_mid: number
+          legal_basis: string
+          method: string
+          pit_goods: number
+          pit_other_service: number
+          pit_reduction: number
+          pit_reduction_max: number
+          pit_teaching: number
+          revenue_method_max: number
+          updated_at: string
+          vat_goods: number
+          vat_other_service: number
+          vat_teaching: number
+          year: number
+        }
+        Insert: {
+          basis?: string
+          cashless_from: number
+          exempt_threshold: number
+          income_low_max: number
+          income_mid_max: number
+          income_rate_high: number
+          income_rate_low: number
+          income_rate_mid: number
+          legal_basis?: string
+          method?: string
+          pit_goods: number
+          pit_other_service: number
+          pit_reduction?: number
+          pit_reduction_max?: number
+          pit_teaching: number
+          revenue_method_max: number
+          updated_at?: string
+          vat_goods: number
+          vat_other_service: number
+          vat_teaching: number
+          year: number
+        }
+        Update: {
+          basis?: string
+          cashless_from?: number
+          exempt_threshold?: number
+          income_low_max?: number
+          income_mid_max?: number
+          income_rate_high?: number
+          income_rate_low?: number
+          income_rate_mid?: number
+          legal_basis?: string
+          method?: string
+          pit_goods?: number
+          pit_other_service?: number
+          pit_reduction?: number
+          pit_reduction_max?: number
+          pit_teaching?: number
+          revenue_method_max?: number
+          updated_at?: string
+          vat_goods?: number
+          vat_other_service?: number
+          vat_teaching?: number
+          year?: number
+        }
+        Relationships: []
+      }
+      registrations: {
+        Row: {
+          consent_at: string
+          course_id: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string | null
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          message: string | null
+          parent_name: string | null
+          phone: string
+          school_name: string | null
+          staff_note: string | null
+          status: Database["public"]["Enums"]["registration_status"]
+          student_id: string | null
+          student_name: string
+        }
+        Insert: {
+          consent_at?: string
+          course_id?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          message?: string | null
+          parent_name?: string | null
+          phone: string
+          school_name?: string | null
+          staff_note?: string | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          student_id?: string | null
+          student_name: string
+        }
+        Update: {
+          consent_at?: string
+          course_id?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          message?: string | null
+          parent_name?: string | null
+          phone?: string
+          school_name?: string | null
+          staff_note?: string | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          student_id?: string | null
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registrations_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registrations_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registrations_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "student_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registrations_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      faqs: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          is_published: boolean
+          question: string
+          sort_order: number
+          topic: Database["public"]["Enums"]["support_topic"]
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question: string
+          sort_order?: number
+          topic?: Database["public"]["Enums"]["support_topic"]
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question?: string
+          sort_order?: number
+          topic?: Database["public"]["Enums"]["support_topic"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      support_requests: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          number: string
+          requester_id: string
+          requester_name: string
+          status: Database["public"]["Enums"]["support_status"]
+          subject: string
+          topic: Database["public"]["Enums"]["support_topic"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          number: string
+          requester_id: string
+          requester_name?: string
+          status?: Database["public"]["Enums"]["support_status"]
+          subject: string
+          topic: Database["public"]["Enums"]["support_topic"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          number?: string
+          requester_id?: string
+          requester_name?: string
+          status?: Database["public"]["Enums"]["support_status"]
+          subject?: string
+          topic?: Database["public"]["Enums"]["support_topic"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_staff: boolean
+          id: string
+          request_id: string
+          sender_id: string | null
+          sender_name: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          from_staff?: boolean
+          id?: string
+          request_id: string
+          sender_id?: string | null
+          sender_name?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_staff?: boolean
+          id?: string
+          request_id?: string
+          sender_id?: string | null
+          sender_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "support_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_ai_usage: {
+        Row: {
+          asked_at: string
+          id: number
+          profile_id: string
+        }
+        Insert: {
+          asked_at?: string
+          id?: never
+          profile_id: string
+        }
+        Update: {
+          asked_at?: string
+          id?: never
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ai_usage_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      achievements: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          is_published: boolean
+          label: string
+          sort_order: number
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string
+          id?: string
+          is_published?: boolean
+          label: string
+          sort_order?: number
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          is_published?: boolean
+          label?: string
+          sort_order?: number
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      class_reviews: {
+        Row: {
+          class_id: string
+          comment: string
+          created_at: string
+          id: string
+          rating: number
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          class_id: string
+          comment?: string
+          created_at?: string
+          id?: string
+          rating: number
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          rating?: number
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_reviews_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_reviews_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "student_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_reviews_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       roles: {
         Row: { code: string; name: string; description: string; rank: number } & Timestamps
         Insert: { code: string; name: string; description?: string; rank: number } & TimestampsInsert
@@ -1011,6 +1677,7 @@ export type Database = {
           student_tuition_id: string | null
           description: string
           amount: number
+          revenue_category: Database["public"]["Enums"]["revenue_category"]
           issue_date: string
           due_date: string
           status: Database["public"]["Enums"]["invoice_status"]
@@ -1026,6 +1693,7 @@ export type Database = {
           student_tuition_id?: string | null
           description: string
           amount: number
+          revenue_category?: Database["public"]["Enums"]["revenue_category"]
           issue_date?: string
           due_date: string
         }
@@ -2736,6 +3404,18 @@ export type Database = {
       }
     }
     Views: {
+      revenue_entries: {
+        Row: {
+          basis: string
+          entry_date: string
+          document: string
+          description: string
+          revenue_category: Database["public"]["Enums"]["revenue_category"]
+          amount: number
+          student_name: string | null
+        }
+        Relationships: []
+      }
       invoice_balances: {
         Row: {
           id: string
@@ -2834,6 +3514,108 @@ export type Database = {
       }
     }
     Functions: {
+      my_tuition_alerts: {
+        Args: never
+        Returns: {
+          oldest_due_date: string
+          overdue_amount: number
+          pause_date: string | null
+          paused: boolean
+          student_id: string
+          student_name: string
+        }[]
+      }
+      tuition_debtors: {
+        Args: never
+        Returns: {
+          contact_name: string
+          contact_phone: string | null
+          extended_until: string | null
+          last_reminded_at: string | null
+          oldest_due_date: string
+          overdue_amount: number
+          overdue_invoices: number
+          pause_date: string | null
+          paused: boolean
+          student_code: string
+          student_id: string
+          student_name: string
+        }[]
+      }
+      remind_tuition: { Args: { target_students: string[] }; Returns: number }
+      report_transfer: {
+        Args: {
+          target_invoice: string
+          transfer_amount: number
+          transfer_date: string
+          transfer_reference?: string
+        }
+        Returns: string
+      }
+      review_transfer: {
+        Args: { accept: boolean; reason?: string; target_claim: string }
+        Returns: undefined
+      }
+      void_expense: {
+        Args: { reason: string; target_expense: string }
+        Returns: undefined
+      }
+      submit_registration: {
+        Args: {
+          consent: boolean
+          date_of_birth: string | null
+          email: string | null
+          message: string | null
+          parent_name: string | null
+          phone: string
+          school_name: string | null
+          student_name: string
+          target_course: string | null
+        }
+        Returns: undefined
+      }
+      link_person_account: {
+        Args: {
+          account_email: string
+          target_parent?: string
+          target_student?: string
+        }
+        Returns: undefined
+      }
+      set_registration_status: {
+        Args: {
+          new_status: Database["public"]["Enums"]["registration_status"]
+          note?: string
+          target_registration: string
+        }
+        Returns: undefined
+      }
+      approve_registration: {
+        Args: {
+          account_for?: string
+          target_class?: string
+          target_registration: string
+        }
+        Returns: string
+      }
+      reply_support: {
+        Args: { message: string; target_request: string }
+        Returns: undefined
+      }
+      open_support: {
+        Args: {
+          message: string
+          request_subject: string
+          request_topic: Database["public"]["Enums"]["support_topic"]
+        }
+        Returns: string
+      }
+      close_support: { Args: { target_request: string }; Returns: undefined }
+      begin_support_answer: { Args: never; Returns: undefined }
+      rate_class: {
+        Args: { stars: number; target_class: string; words?: string }
+        Returns: undefined
+      }
       begin_ai_request: { Args: { target_task: Database["public"]["Enums"]["ai_task"] }; Returns: string }
       finish_ai_request: {
         Args: { target_request: string; succeeded: boolean; target_provider: string; target_model: string; target_error: string | null; tokens_in: number; tokens_out: number }
@@ -3263,6 +4045,12 @@ export type Database = {
       }
     }
     Enums: {
+      revenue_category: "teaching" | "goods" | "other_service"
+      expense_category: "materials" | "salary" | "depreciation" | "services" | "interest" | "other"
+      payment_claim_status: "pending" | "confirmed" | "rejected"
+      registration_status: "new" | "contacted" | "approved" | "rejected"
+      support_topic: "learning" | "schedule" | "tuition" | "technical" | "other"
+      support_status: "open" | "answered" | "closed"
       public_access: "members" | "preview" | "public"
       article_status: "draft" | "published"
       ai_task: "lesson" | "worksheet" | "vocabulary" | "grammar" | "reading" | "listening" | "speaking" | "writing" | "differentiated" | "homework"

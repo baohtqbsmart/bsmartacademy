@@ -41,7 +41,7 @@ export default async function ReportsPage() {
                 </CardHeader>
                 {reportPrivacy(key) && (
                   <CardContent className="text-muted-foreground flex items-start gap-1.5 text-xs">
-                    <LockIcon className="mt-0.5 size-3 shrink-0" aria-hidden /> {reportPrivacy(key)}
+                    <LockIcon className="mt-0.5 size-3 shrink-0" aria-hidden /> {t(reportPrivacy(key)!)}
                   </CardContent>
                 )}
               </Card>

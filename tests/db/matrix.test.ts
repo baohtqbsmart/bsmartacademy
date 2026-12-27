@@ -86,6 +86,8 @@ describe("permission matrix", () => {
           "enrollments.write": "all",
           "feedback.read": "all",
           "feedback.write": "all",
+          "finance.read": "all",
+          "finance.write": "all",
           "library.read": "all",
           "library.write": "all",
           "messages.read": "all",
@@ -97,9 +99,11 @@ describe("permission matrix", () => {
           "question_bank.read": "all",
           "question_bank.write": "all",
           "reports.read": "all",
+          "reviews.read": "all",
           "site.write": "all",
           "students.read": "all",
           "students.write": "all",
+          "support.manage": "all",
           "teachers.read": "all",
           "teachers.write": "all",
           "tests.read": "all",
@@ -112,6 +116,7 @@ describe("permission matrix", () => {
         "member": {
           "comments.write": "all",
           "dictionary.read": "all",
+          "support.ask": "own",
         },
         "parent": {
           "analytics.read": "children",
@@ -133,6 +138,7 @@ describe("permission matrix", () => {
           "online.read": "children",
           "parents.read": "own",
           "students.read": "children",
+          "support.ask": "own",
           "teachers.read": "children",
           "tests.read": "children",
           "tuition.read": "children",
@@ -155,8 +161,10 @@ describe("permission matrix", () => {
           "feedback.read": "own",
           "library.read": "own",
           "online.read": "own",
+          "reviews.write": "own",
           "students.read": "own",
           "submissions.write": "own",
+          "support.ask": "own",
           "teachers.read": "own",
           "test_attempts.write": "own",
           "tests.read": "own",
@@ -194,6 +202,8 @@ describe("permission matrix", () => {
           "enrollments.write": "all",
           "feedback.read": "all",
           "feedback.write": "all",
+          "finance.read": "all",
+          "finance.write": "all",
           "library.read": "all",
           "library.write": "all",
           "messages.read": "all",
@@ -206,11 +216,13 @@ describe("permission matrix", () => {
           "question_bank.read": "all",
           "question_bank.write": "all",
           "reports.read": "all",
+          "reviews.read": "all",
           "roles.manage": "all",
           "site.write": "all",
           "students.delete": "all",
           "students.read": "all",
           "students.write": "all",
+          "support.manage": "all",
           "teachers.delete": "all",
           "teachers.read": "all",
           "teachers.write": "all",
@@ -256,6 +268,7 @@ describe("permission matrix", () => {
           "question_bank.write": "own",
           "reports.read": "assigned",
           "students.read": "assigned",
+          "support.ask": "own",
           "teachers.read": "own",
           "tests.read": "assigned",
           "tests.write": "assigned",
@@ -375,7 +388,14 @@ describe("direct URL access per role", () => {
     routes.invoiceDetail,
     routes.payments,
     routes.tuitionReports,
+    routes.tuitionDebts,
+    routes.finance,
+    routes.expenses,
+    routes.tax,
+    routes.taxLedger,
     routes.adminDashboard,
+    routes.registrations,
+    routes.classReviews,
   ]
   // Students and parents see their own / their children's tuition and receipts.
   const familyFinance = [routes.tuition, routes.receipt]
@@ -390,8 +410,8 @@ describe("direct URL access per role", () => {
     // Website members: public lessons (outside the platform) and the dictionary only.
     member: [routes.dictionary],
   }
-  // Pages reachable by URL but not listed in the sidebar.
-  const notInSidebar = new Set<string>([
+  // Pages reachable by URL but not listed in the menu.
+  const notInMenu = new Set<string>([
     ...Object.keys(routeAccess).filter((route) => route.includes("[id]") || route.endsWith("/new")),
     // Reached from the Writing & speaking page.
     routes.assessmentHistory,
@@ -399,6 +419,8 @@ describe("direct URL access per role", () => {
     routes.feedbackComments,
     // One page per report, reached from the Reports page.
     routes.report,
+    // Ledgers are opened from the tax page.
+    routes.taxLedger,
   ])
 
   it("a teacher granted tuition.read can open the finance pages", () => {
@@ -413,19 +435,19 @@ describe("direct URL access per role", () => {
     expect(allowed.sort()).toEqual([...expected[role]].sort())
   })
 
-  it.each(ROLE_CODES)("%s sidebar shows only pages they can open", (role) => {
-    // "Outstanding fees" is the invoices page with a filter; compare paths.
+  it.each(ROLE_CODES)("%s menu shows only pages they can open", (role) => {
+    // Help is open to everyone; notifications and the profile are icons beside the menu.
     const hrefs = [
       ...new Set(navigationFor(grantsByRole[role]).flatMap((section) => section.items.map((item) => item.href.split("?")[0]))),
     ]
-    const sidebarPages = expected[role].filter((route) => !notInSidebar.has(route))
-    expect(hrefs.sort()).toEqual([...sidebarPages, routes.dashboard, routes.notifications, routes.profile].sort())
+    const menuPages = expected[role].filter((route) => !notInMenu.has(route))
+    expect(hrefs.sort()).toEqual([...menuPages, routes.dashboard, routes.support].sort())
   })
 
   it("the student menu lists only pages students can open", () => {
     const hrefs = navigationFor(grantsByRole.student, "student").flatMap((section) => section.items.map((item) => item.href))
     for (const href of hrefs) expect(canAccessRoute(grantsByRole.student, href), href).toBe(true)
-    expect(hrefs).toEqual(expect.arrayContaining([routes.dashboard, routes.classes, routes.assignments, routes.timetable, routes.library, routes.analytics, routes.tuition, routes.notifications, routes.profile]))
+    expect(hrefs).toEqual(expect.arrayContaining([routes.dashboard, routes.classes, routes.assignments, routes.timetable, routes.library, routes.analytics, routes.tuition, routes.support]))
   })
 
   it("a user with no permissions (deactivated) can open no protected page", () => {

@@ -5,7 +5,7 @@ import { SubjectArt } from "@/components/brand/subject-art"
 import { Stagger, StaggerItem } from "@/components/motion/reveal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { routes } from "@/config/routes"
+import { enrolPath, routes } from "@/config/routes"
 import type { listWebsiteCourses, WebsiteSubject } from "@/features/site/server/site-service"
 import { getT } from "@/i18n/server"
 import { publicMediaUrl } from "@/lib/public-media"
@@ -59,7 +59,10 @@ export async function CourseCatalog({ courses, subjects }: { courses: Course[]; 
                     </li>
                   )}
                 </ul>
-                <Button asChild variant="outline" className="border-primary/30 text-primary hover:bg-primary/5 mt-2">
+                <Button asChild className="mt-2">
+                  <Link href={enrolPath(course.id)}>{t("Register for this course")}</Link>
+                </Button>
+                <Button asChild variant="outline" className="border-primary/30 text-primary hover:bg-primary/5">
                   <Link href={`${routes.contact}?course=${encodeURIComponent(course.code)}`}>
                     <MessageCircleIcon aria-hidden /> {t("Ask about this course")}
                   </Link>

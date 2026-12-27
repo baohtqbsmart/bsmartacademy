@@ -3,10 +3,11 @@ import "server-only"
 import { notFound, redirect } from "next/navigation"
 import { cache } from "react"
 
-import { canAccessRoute, type ProtectedRoute } from "@/config/access"
+import { canAccessRoute, routeAccess, type ProtectedRoute } from "@/config/access"
 import { routes } from "@/config/routes"
 import {
   can,
+  LEARNING_PERMISSIONS,
   toGrants,
   type Permission,
   type PermissionGrants,
@@ -105,6 +106,13 @@ export async function requirePermission(
  */
 export async function requireRouteAccess(route: ProtectedRoute): Promise<CurrentUser> {
   const user = await requireUser()
-  if (!canAccessRoute(user.permissions, route)) notFound()
+  if (!canAccessRoute(user.permissions, route)) {
+    // Learning pages of a student whose tuition is long overdue: explain and offer to pay, not "not found".
+    if (user.roleCode === "student" && LEARNING_PERMISSIONS.has(routeAccess[route].permission)) {
+      const { data } = await (await createClient()).rpc("my_tuition_alerts")
+      if (data?.some((alert) => alert.paused)) redirect(routes.tuition)
+    }
+    notFound()
+  }
   return user
 }

@@ -100,6 +100,16 @@ export const routes = {
   payments: "/tuition/payments",
   receipt: "/tuition/payments/[id]/receipt",
   tuitionReports: "/tuition/reports",
+  tuitionDebts: "/tuition/debts",
+  finance: "/finance",
+  expenses: "/finance/expenses",
+  tax: "/finance/tax",
+  taxLedger: "/finance/tax/ledger",
+  taxExport: "/finance/tax/export",
+  registrations: "/registrations",
+  support: "/support",
+  supportRequest: "/support/[id]",
+  classReviews: "/reviews",
   users: "/admin/users",
   website: "/admin/website",
   audit: "/admin/audit",
@@ -111,6 +121,8 @@ export const routes = {
   program: "/programs/[code]",
   about: "/about",
   contact: "/contact",
+  enrol: "/enrol",
+  faq: "/faq",
   resources: "/resources",
   resource: "/resources/[id]",
   publicLesson: "/lessons/[slug]",
@@ -181,6 +193,8 @@ export const resourcePath = (id: string) => `/resources/${id}`
 export const publicLessonPath = (slug: string) => `/lessons/${slug}`
 export const articlePath = (slug: string) => `/articles/${slug}`
 export const adminArticlePath = (id: string) => `/admin/articles/${id}`
+export const supportRequestPath = (id: string) => `/support/${id}`
+export const enrolPath = (courseId?: string) => (courseId ? `/enrol?course=${courseId}` : "/enrol")
 export const programPath = (code: string) => `/programs/${encodeURIComponent(code)}`
 
 /** Routes reachable without a session. Everything else requires sign-in. */
@@ -188,6 +202,8 @@ export const publicRoutes: readonly string[] = [
   routes.programs,
   routes.about,
   routes.contact,
+  routes.enrol,
+  routes.faq,
   routes.resources,
   "/lessons",
   routes.articles,

@@ -68,10 +68,33 @@ export const PERMISSIONS = [
   "comments.write",
   "audit.read",
   "certificates.write",
+  "finance.read",
+  "finance.write",
+  "support.ask",
+  "support.manage",
+  "reviews.read",
+  "reviews.write",
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
 export type PermissionScope = Enums<"permission_scope">
+
+/** What a paused student loses; mirrors private.is_learning_permission (tests/db/tuition-access.test.ts). */
+export const LEARNING_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
+  "classes.read",
+  "assignments.read",
+  "submissions.write",
+  "tests.read",
+  "test_attempts.write",
+  "english.read",
+  "english.practice",
+  "english.results",
+  "assessments.read",
+  "assessments.submit",
+  "online.read",
+  "library.read",
+  "analytics.read",
+])
 
 /** The signed-in user's effective permissions and the scopes they hold them at. */
 export type PermissionGrants = Partial<Record<Permission, PermissionScope[]>>

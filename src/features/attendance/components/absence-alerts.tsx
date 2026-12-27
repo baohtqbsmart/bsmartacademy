@@ -32,7 +32,7 @@ export async function AbsenceAlerts({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{t(title)}</CardTitle>
         <CardDescription>{t(ALERT_RULE_TEXT)}</CardDescription>
       </CardHeader>
       <CardContent>

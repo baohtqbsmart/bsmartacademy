@@ -6,9 +6,10 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { routes } from "@/config/routes"
+import { AchievementList } from "@/features/site/components/achievement-admin"
 import { HeroImageEditor, SiteSettingsForm, SubjectWebsiteCard, TeacherWebsiteCard, TestimonialList } from "@/features/site/components/site-admin"
 import { listTeachersForWebsite } from "@/features/site/server/content-service"
-import { getSiteSettings, listSubjectsForWebsite, listTestimonials } from "@/features/site/server/site-service"
+import { getSiteSettings, listAchievements, listSubjectsForWebsite, listTestimonials } from "@/features/site/server/site-service"
 import { getT } from "@/i18n/server"
 import { requireRouteAccess } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -22,11 +23,12 @@ export default async function WebsiteSettingsPage() {
   const t = await getT()
   await requireRouteAccess(routes.website)
   const db = await createClient()
-  const [settings, subjects, testimonials, teachers] = await Promise.all([
+  const [settings, subjects, testimonials, teachers, achievements] = await Promise.all([
     getSiteSettings(db),
     listSubjectsForWebsite(db),
     listTestimonials(db),
     listTeachersForWebsite(db),
+    listAchievements(db),
   ])
 
   return (
@@ -103,6 +105,14 @@ export default async function WebsiteSettingsPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="grid gap-3">
+        <div>
+          <h2 className="text-xl font-semibold">{t("Achievements")}</h2>
+          <p className="text-muted-foreground text-sm">{t("Real figures and awards only. The section stays hidden on the home page until one is published.")}</p>
+        </div>
+        <AchievementList items={achievements} />
       </section>
 
       <section className="grid gap-3">

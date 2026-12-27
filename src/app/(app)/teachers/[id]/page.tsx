@@ -223,7 +223,7 @@ export default async function TeacherPage({ params }: PageProps<"/teachers/[id]"
               ),
             },
             { header: "Course", cell: (m) => m.class!.course?.name ?? "—" },
-            { header: "Role", cell: (m) => CLASS_MEMBER_ROLE_LABELS[m.member_role] },
+            { header: "Role", cell: (m) => t(CLASS_MEMBER_ROLE_LABELS[m.member_role]) },
             { header: "Dates", cell: (m) => formatDateRange(m.class!.start_date, m.class!.end_date) },
             {
               header: "Status",

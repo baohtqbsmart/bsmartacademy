@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { HistoryIcon, LibraryIcon, MessageSquareTextIcon, PenLineIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -99,12 +100,12 @@ export default async function AssessmentsPage({ searchParams }: PageProps<"/asse
           },
           { header: "Kind", cell: (t) => <Badge variant="outline">{tr(KIND_LABELS[t.kind])}</Badge> },
           { header: "Class", cell: (t) => t.class?.name ?? "—" },
-          { header: "Level", cell: (t) => (t.cefr_level ? CEFR_LABELS[t.cefr_level] : "—") },
+          { header: "Level", cell: (t) => (t.cefr_level ? <Trans>{CEFR_LABELS[t.cefr_level]}</Trans> : "—") },
           { header: "Due", cell: (t) => <span className="tabular-nums">{formatDateTime(t.due_at)}</span> },
           staff
             ? { header: "Work", cell: (t: TaskListItem) => <StaffCounts task={t} /> }
             : { header: "Your work", cell: (t: TaskListItem) => <FamilyStatus task={t} /> },
-          ...(staff ? [{ header: "Status", cell: (t: TaskListItem) => (t.closed_at ? "Closed" : STATUS_LABELS[t.status]) }] : []),
+          ...(staff ? [{ header: "Status", cell: (t: TaskListItem) => (t.closed_at ? "Closed" : <Trans>{STATUS_LABELS[t.status]}</Trans>) }] : []),
         ]}
       />
     </>

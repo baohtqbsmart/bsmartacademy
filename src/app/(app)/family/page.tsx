@@ -167,7 +167,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/family">)
           {o.homework.length === 0 ? (
             <p className="text-muted-foreground text-sm">{tr("Nothing due.")}</p>
           ) : (
-            <ul className="grid gap-1.5 text-sm">
+            <ul className="grid min-w-0 gap-1.5 text-sm [&>li]:min-w-0">
               {[...missing, ...upcoming, ...o.homework.filter((h) => h.handedIn)].slice(0, 8).map((h) => (
                 <li key={h.id} className="flex items-start justify-between gap-2">
                   <Link href={assignmentPath(h.id)} className="min-w-0 hover:underline">
@@ -229,7 +229,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/family">)
           {o.tests.length === 0 ? (
             <p className="text-muted-foreground text-sm">{tr("No marked tests yet.")}</p>
           ) : (
-            <ul className="grid gap-1.5 text-sm">
+            <ul className="grid min-w-0 gap-1.5 text-sm [&>li]:min-w-0">
               {o.tests.map((t) => (
                 <li key={t.id} className="flex justify-between gap-2">
                   <span className="truncate">
@@ -273,7 +273,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/family">)
           {o.invoices.length === 0 ? (
             <p className="text-muted-foreground text-sm">{tr("No invoices.")}</p>
           ) : (
-            <ul className="grid gap-1.5 text-sm">
+            <ul className="grid min-w-0 gap-1.5 text-sm [&>li]:min-w-0">
               {o.invoices.map((i) => (
                 <li key={i.id} className="flex justify-between gap-2">
                   <span className="min-w-0">
@@ -285,7 +285,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/family">)
                   <span className="shrink-0 text-right">
                     <span className="block tabular-nums">{formatVnd(Number(i.amount))}</span>
                     <Badge variant="outline" className={i.payment_status === "overdue" ? "border-[#b02a2a]/40 text-[#b02a2a] dark:text-[#ef7b7b]" : undefined}>
-                      {PAYMENT_LABELS[i.payment_status] ?? i.payment_status}
+                      {tr(PAYMENT_LABELS[i.payment_status] ?? i.payment_status)}
                     </Badge>
                   </span>
                 </li>
@@ -298,7 +298,7 @@ export default async function FamilyPage({ searchParams }: PageProps<"/family">)
           {o.payments.length === 0 ? (
             <p className="text-muted-foreground text-sm">{tr("No payments recorded.")}</p>
           ) : (
-            <ul className="grid gap-1.5 text-sm">
+            <ul className="grid min-w-0 gap-1.5 text-sm [&>li]:min-w-0">
               {o.payments.map((p) => (
                 <li key={p.id} className="flex justify-between gap-2">
                   <span>

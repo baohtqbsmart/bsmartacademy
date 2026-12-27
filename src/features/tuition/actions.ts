@@ -5,16 +5,29 @@ import { redirect } from "next/navigation"
 
 import { invoicePath } from "@/config/routes"
 import {
+  acceptTransferSchema,
   assignTuitionSchema,
   cancelTuitionSchema,
   discountRuleSchema,
+  extensionSchema,
   invoiceSchema,
   planIdSchema,
   planSchema,
   recordPaymentSchema,
+  rejectTransferSchema,
+  remindSchema,
+  reportTransferSchema,
+  tuitionSettingsSchema,
   voidInvoiceSchema,
   voidPaymentSchema,
 } from "@/features/tuition/schemas"
+import {
+  extendAccess,
+  remindDebtors,
+  reportTransfer,
+  reviewTransfer,
+  saveTuitionSettings,
+} from "@/features/tuition/server/followup-service"
 import { createInvoice, voidInvoice } from "@/features/tuition/server/invoice-service"
 import { voidPayment } from "@/features/tuition/server/payment-service"
 import {
@@ -111,6 +124,58 @@ export async function voidPaymentAction(input: unknown) {
   return runAction(voidPaymentSchema, input, async ({ paymentId, reason }) => {
     await requirePermission("payments.write")
     await voidPayment(await createClient(), paymentId, reason)
+    refresh()
+  })
+}
+
+// ---- Follow-up -----------------------------------------------------------------
+
+/** Families: "I have transferred the money". The database checks whose invoice it is. */
+export async function reportTransferAction(input: unknown) {
+  return runAction(reportTransferSchema, input, async (data) => {
+    await requirePermission("tuition.read")
+    await reportTransfer(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function acceptTransferAction(input: unknown) {
+  return runAction(acceptTransferSchema, input, async ({ claimId }) => {
+    await requirePermission("payments.write")
+    await reviewTransfer(await createClient(), claimId, { accept: true })
+    refresh()
+  })
+}
+
+export async function rejectTransferAction(input: unknown) {
+  return runAction(rejectTransferSchema, input, async ({ claimId, reason }) => {
+    await requirePermission("payments.write")
+    await reviewTransfer(await createClient(), claimId, { accept: false, reason })
+    refresh()
+  })
+}
+
+export async function remindDebtorsAction(input: unknown) {
+  return runAction(remindSchema, input, async ({ studentIds }) => {
+    await requirePermission("tuition.write")
+    const sent = await remindDebtors(await createClient(), studentIds)
+    refresh()
+    return sent
+  })
+}
+
+export async function extendAccessAction(input: unknown) {
+  return runAction(extensionSchema, input, async (data) => {
+    await requirePermission("tuition.write")
+    await extendAccess(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function saveTuitionSettingsAction(input: unknown) {
+  return runAction(tuitionSettingsSchema, input, async (data) => {
+    await requirePermission("tuition.write")
+    await saveTuitionSettings(await createClient(), data)
     refresh()
   })
 }

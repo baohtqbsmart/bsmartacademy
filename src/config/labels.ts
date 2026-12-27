@@ -69,6 +69,29 @@ export const PAYMENT_METHOD_LABELS: Record<Enums<"payment_method">, string> = {
   other: "Other",
 }
 
+export const REVENUE_CATEGORY_LABELS: Record<Enums<"revenue_category">, string> = {
+  teaching: "Teaching (tuition)",
+  goods: "Goods (books, materials)",
+  other_service: "Other services",
+}
+
+export const EXPENSE_CATEGORY_LABELS: Record<Enums<"expense_category">, string> = {
+  salary: "Salaries",
+  services: "Rent, utilities, software, marketing",
+  materials: "Books and materials",
+  depreciation: "Equipment (depreciation)",
+  interest: "Loan interest",
+  other: "Other costs",
+}
+
+export const SUPPORT_TOPIC_LABELS: Record<Enums<"support_topic">, string> = {
+  learning: "Lessons and homework",
+  schedule: "Schedule",
+  tuition: "Tuition",
+  technical: "Using the website",
+  other: "Something else",
+}
+
 export const PAYMENT_SCHEDULE_LABELS: Record<Enums<"payment_schedule">, string> = {
   one_time: "One payment",
   monthly: "Monthly",

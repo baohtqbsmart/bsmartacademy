@@ -5,10 +5,10 @@ import Link from "next/link"
 import { Reveal } from "@/components/motion/reveal"
 import { routes } from "@/config/routes"
 import { Hero } from "@/features/site/components/hero"
-import { CallToAction, SubjectCards, Testimonials, UspStrip, WhySection } from "@/features/site/components/home-sections"
+import { Achievements, CallToAction, SubjectCards, Testimonials, UspStrip, WhySection } from "@/features/site/components/home-sections"
 import { LessonCards } from "@/features/site/components/resource-cards"
 import { listPublicLessons } from "@/features/site/server/content-service"
-import { getSiteSettings, listPublishedTestimonials, listWebsiteSubjects } from "@/features/site/server/site-service"
+import { getSiteSettings, listAchievements, listPublishedTestimonials, listWebsiteSubjects } from "@/features/site/server/site-service"
 import { getT } from "@/i18n/server"
 import { publicMediaUrl } from "@/lib/public-media"
 import { createClient } from "@/lib/supabase/server"
@@ -24,11 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const t = await getT()
   const db = await createClient()
-  const [settings, subjects, testimonials, lessons] = await Promise.all([
+  const [settings, subjects, testimonials, lessons, achievements] = await Promise.all([
     getSiteSettings(db),
     listWebsiteSubjects(db),
     listPublishedTestimonials(db),
     listPublicLessons(db),
+    listAchievements(db, { publishedOnly: true }),
   ])
 
   return (
@@ -67,6 +68,7 @@ export default async function HomePage() {
       )}
 
       <WhySection />
+      <Achievements items={achievements} />
       <Testimonials items={testimonials} />
       <CallToAction />
     </div>

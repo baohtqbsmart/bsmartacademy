@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { PAYMENT_METHOD_LABELS, PAYMENT_SCHEDULE_LABELS } from "@/config/labels"
+import { PAYMENT_METHOD_LABELS, PAYMENT_SCHEDULE_LABELS, REVENUE_CATEGORY_LABELS } from "@/config/labels"
 import {
   assignTuitionAction,
   cancelTuitionAction,
@@ -21,7 +21,7 @@ import {
   voidInvoiceAction,
   voidPaymentAction,
 } from "@/features/tuition/actions"
-import { PAYMENT_METHOD_VALUES, PAYMENT_SCHEDULES } from "@/features/tuition/schemas"
+import { PAYMENT_METHOD_VALUES, PAYMENT_SCHEDULES, REVENUE_CATEGORIES } from "@/features/tuition/schemas"
 import type { ActionResult } from "@/lib/action-result"
 import { formatVnd } from "@/lib/money"
 import { useT } from "@/i18n/client"
@@ -327,6 +327,7 @@ export function CreateInvoiceDialog({ students }: { students: Option[] }) {
   const [description, setDescription] = useState("")
   const [amount, setAmount] = useState("")
   const [dueDate, setDueDate] = useState(today())
+  const [revenueCategory, setRevenueCategory] = useState("goods")
 
   return (
     <ActionDialog
@@ -344,14 +345,24 @@ export function CreateInvoiceDialog({ students }: { students: Option[] }) {
         setDescription("")
         setAmount("")
         setDueDate(today())
+        setRevenueCategory("goods")
       }}
-      onSubmit={() => createInvoiceAction({ studentId, description, amount, dueDate })}
+      onSubmit={() => createInvoiceAction({ studentId, description, amount, dueDate, revenueCategory })}
     >
       <Field id="invoice-student" label={t("Student")}>
         <OptionSelect id="invoice-student" value={studentId} onChange={setStudentId} options={students} placeholder={t("Choose a student")} />
       </Field>
       <Field id="invoice-description" label={t("Description")}>
         <Input id="invoice-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("Giáo trình Flyers")} />
+      </Field>
+      <Field id="invoice-category" label="Kind of revenue (for tax)">
+        <OptionSelect
+          id="invoice-category"
+          value={revenueCategory}
+          onChange={setRevenueCategory}
+          options={REVENUE_CATEGORIES.map((c) => ({ id: c, label: REVENUE_CATEGORY_LABELS[c] }))}
+          placeholder=""
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="invoice-amount" label={t("Amount (₫)")}>

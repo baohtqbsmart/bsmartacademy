@@ -108,7 +108,7 @@ export function FileUploader({ target, remaining, label = "Add files", accept = 
       <div>
         <Button type="button" variant="outline" size="sm" disabled={isPending || remaining === 0} onClick={() => inputRef.current?.click()}>
           {isPending ? <Loader2Icon className="animate-spin" aria-hidden /> : <PaperclipIcon aria-hidden />}
-          {progress ?? label}
+          {progress ?? t(label)}
         </Button>
       </div>
       <p className="text-muted-foreground text-xs">

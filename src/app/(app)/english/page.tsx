@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { ArrowLeftIcon, InboxIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -119,7 +120,7 @@ export default async function EnglishDashboardPage({ searchParams }: PageProps<"
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     <span className="font-medium">{s.student?.full_name}</span> · {s.lesson?.title}{" "}
-                    <Badge variant="outline">{s.lesson ? SKILL_LABELS[s.lesson.skill] : ""}</Badge>
+                    <Badge variant="outline">{s.lesson ? <Trans>{SKILL_LABELS[s.lesson.skill]}</Trans> : ""}</Badge>
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="text-muted-foreground tabular-nums">{formatDateTime(s.submitted_at)}</span>
@@ -210,7 +211,7 @@ async function LearnerDashboard({
           </CardHeader>
           <CardContent className="grid gap-4">
             <SkillChart
-              data={overview.profile.map((p) => ({ skill: SKILL_LABELS[p.skill], average: p.average_percent, activities: p.activities }))}
+              data={overview.profile.map((p) => ({ skill: t(SKILL_LABELS[p.skill]), average: p.average_percent, activities: p.activities }))}
             />
             <details>
               <summary className="text-muted-foreground cursor-pointer text-sm">{t("Show as table")}</summary>
@@ -276,7 +277,7 @@ async function LearnerDashboard({
           <Card>
             <CardHeader>
               <CardTitle>{t("Try next")}</CardTitle>
-              <CardDescription>{weakest ? t("Starting with your weakest skill: {value}.", { value: SKILL_LABELS[weakest] }) : t("Lessons you have not done yet.")}</CardDescription>
+              <CardDescription>{weakest ? t("Starting with your weakest skill: {value}.", { value: t(SKILL_LABELS[weakest]) }) : t("Lessons you have not done yet.")}</CardDescription>
             </CardHeader>
             <CardContent>
               {suggestions.length === 0 ? (

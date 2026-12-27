@@ -3,6 +3,8 @@
 import { refresh } from "next/cache"
 
 import {
+  achievementIdSchema,
+  achievementSchema,
   articleIdSchema,
   articleSchema,
   heroImageSchema,
@@ -15,7 +17,9 @@ import {
   testimonialSchema,
 } from "@/features/site/schemas"
 import {
+  deleteAchievement,
   deleteTestimonial,
+  saveAchievement,
   saveTestimonial,
   setHeroImage,
   setSubjectWebsite,
@@ -62,6 +66,22 @@ export async function deleteTestimonialAction(input: unknown) {
   return runAction(testimonialIdSchema, input, async ({ id }) => {
     await requirePermission("site.write")
     await deleteTestimonial(await createClient(), id)
+    refresh()
+  })
+}
+
+export async function saveAchievementAction(input: unknown) {
+  return runAction(achievementSchema, input, async (data) => {
+    await requirePermission("site.write")
+    await saveAchievement(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function deleteAchievementAction(input: unknown) {
+  return runAction(achievementIdSchema, input, async ({ id }) => {
+    await requirePermission("site.write")
+    await deleteAchievement(await createClient(), id)
     refresh()
   })
 }

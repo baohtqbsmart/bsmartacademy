@@ -54,7 +54,7 @@ export function AssignTeacherDialog({
           id="assign-role"
           value={role}
           onChange={(value) => setRole(value as Role)}
-          options={(Object.keys(CLASS_MEMBER_ROLE_LABELS) as Role[]).map((r) => ({ id: r, label: CLASS_MEMBER_ROLE_LABELS[r] }))}
+          options={(Object.keys(CLASS_MEMBER_ROLE_LABELS) as Role[]).map((r) => ({ id: r, label: t(CLASS_MEMBER_ROLE_LABELS[r]) }))}
           placeholder={t("Role")}
         />
       </Field>
@@ -70,10 +70,10 @@ export function ChangeRoleButton({ classId, teacherId, role }: { classId: string
     <ActionDialog
       trigger={
         <Button variant="ghost" size="sm">
-          {t("Make {value}", { value: CLASS_MEMBER_ROLE_LABELS[next].toLowerCase() })}
+          {t("Make {value}", { value: t(CLASS_MEMBER_ROLE_LABELS[next]).toLowerCase() })}
         </Button>
       }
-      title={t("Make {value}?", { value: CLASS_MEMBER_ROLE_LABELS[next].toLowerCase() })}
+      title={t("Make {value}?", { value: t(CLASS_MEMBER_ROLE_LABELS[next]).toLowerCase() })}
       description={next === "lead_teacher" ? t("The current lead becomes an assistant.") : t("The class will have no lead until one is assigned.")}
       submitLabel={t("Confirm")}
       successMessage={t("Role updated.")}

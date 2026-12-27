@@ -44,7 +44,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/r
       </Link>
       <PageHeader
         title={tr(def.title)}
-        description={tr("{date} – {date2} · {description}", { date: formatDate(filters.from), date2: formatDate(filters.to), description: def.description })}
+        description={tr("{date} – {date2} · {description}", { date: formatDate(filters.from), date2: formatDate(filters.to), description: tr(def.description) })}
         actions={
           <div className="flex gap-2 print:hidden">
             <PrintButton />
@@ -94,11 +94,11 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/r
       <div className="text-muted-foreground grid gap-1 text-xs">
         {reportPrivacy(report) && (
           <p className="flex items-start gap-1.5">
-            <InfoIcon className="mt-0.5 size-3 shrink-0" aria-hidden /> {reportPrivacy(report)}
+            <InfoIcon className="mt-0.5 size-3 shrink-0" aria-hidden /> {tr(reportPrivacy(report)!)}
           </p>
         )}
         {result.notes.map((n) => (
-          <p key={n}>{n}</p>
+          <p key={n}>{tr(n)}</p>
         ))}
         <p>
           {tr("Generated {dateTime} by {value} from live data you are allowed to see.", { dateTime: formatDateTime(new Date().toISOString()), value: user.fullName || user.email })}

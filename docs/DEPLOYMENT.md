@@ -130,7 +130,7 @@ restrict bucket access to the backup job.
    `Strict-Transport-Security`, `X-Frame-Options: DENY`.
 2. Sign in as a test administrator, teacher, parent and student (keep one real test account per
    role in production, attached to a test class with no real children).
-3. Each role sees its own dashboard and sidebar; open one page each role must **not** reach
+3. Each role sees its own dashboard and top menu; open one page each role must **not** reach
    (e.g. teacher → `/tuition/invoices`) and confirm "not found".
 4. Upload and download a small PDF in the material library; open an assignment attachment.
 5. Password reset e-mail arrives and its link lands on "Choose a password".

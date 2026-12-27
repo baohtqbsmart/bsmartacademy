@@ -29,6 +29,8 @@ import { AssignTeacherDialog, ChangeRoleButton, SlotDialog } from "@/features/cl
 import { getClass, listEnrollableStudents, listOpenClasses } from "@/features/classes/server/class-service"
 import { setEnrollmentStatusAction } from "@/features/enrollments/actions"
 import { EnrollDialog, EnrollmentActions } from "@/features/enrollments/components/enrollment-dialogs"
+import { RateClass } from "@/features/reviews/components/rate-class"
+import { getMyReview } from "@/features/reviews/server/review-service"
 import { listAssignableTeachers } from "@/features/teachers/server/teacher-service"
 import { sortSlots } from "@/features/timetable/components/weekly-slots"
 import { can } from "@/lib/auth/permissions"
@@ -89,6 +91,9 @@ export default async function ClassPage({ params }: PageProps<"/classes/[id]">) 
     listCertificates(db, { classId: klass.id }),
     isStaff ? [] : Promise.all(progressIds.map(async (s) => ({ student: s, path: await loadLearningPath(db, klass.id, courseId, s.id) }))),
   ])
+  // Students rate the classes they attend; RLS returns only their own rating.
+  const canRate = can(user.permissions, "reviews.write")
+  const review = canRate ? await getMyReview(db, klass.id) : null
   const certified = new Map(certificates.filter((c) => !c.revoked_at).map((c) => [c.student_id, c.id]))
 
   return (
@@ -208,7 +213,7 @@ export default async function ClassPage({ params }: PageProps<"/classes/[id]">) 
                           {member.teacher.full_name}
                         </Link>
                         <span className="text-muted-foreground">
-                          {tr("{value} · since {date}", { value: CLASS_MEMBER_ROLE_LABELS[member.member_role], date: formatDate(member.assigned_on) })}
+                          {tr("{value} · since {date}", { value: tr(CLASS_MEMBER_ROLE_LABELS[member.member_role]), date: formatDate(member.assigned_on) })}
                         </span>
                       </div>
                       {canWrite && (
@@ -440,6 +445,8 @@ export default async function ClassPage({ params }: PageProps<"/classes/[id]">) 
           ]}
         />
       </section>
+
+      {canRate && <RateClass classId={klass.id} review={review} />}
     </>
   )
 }

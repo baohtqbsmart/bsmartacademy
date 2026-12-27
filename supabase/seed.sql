@@ -334,6 +334,12 @@ update public.classes
 set delivery_mode = 'hybrid', meeting_url = 'https://meet.example.test/bsmart-fly-2026a'
 where code = 'FLY-2026A';
 
+-- Khang (HS004) left Flyers three weeks ago, so part of his history falls in the seeded period.
+update public.enrollments
+set ended_on = greatest(ended_on, private.academy_today() - 21)
+where student_id = (select id from public.students where student_code = 'HS004')
+  and class_id = (select id from public.classes where code = 'FLY-2026A');
+
 do $$
 declare
   today date := private.academy_today();

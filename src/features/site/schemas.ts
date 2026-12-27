@@ -53,6 +53,16 @@ export type TestimonialInput = z.input<typeof testimonialSchema>
 
 export const testimonialIdSchema = z.object({ id: z.uuid() })
 
+export const achievementSchema = z.object({
+  id: z.uuid().optional(),
+  value: z.string().trim().min(1, "Enter a figure or award.").max(30, "Use at most 30 characters."),
+  label: z.string().trim().min(1, "Say what it stands for.").max(120, "Use at most 120 characters."),
+  detail: z.string().trim().max(300, "Use at most 300 characters."),
+  isPublished: z.boolean(),
+  sortOrder: z.coerce.number().int("Order must be a whole number.").min(0).max(999),
+})
+export const achievementIdSchema = z.object({ id: z.uuid() })
+
 export const subjectWebsiteSchema = z.object({
   subjectId: z.uuid(),
   audience: z.string().trim().max(80, "Use at most 80 characters."),

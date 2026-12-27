@@ -94,7 +94,7 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
         <Alert>
           <LockIcon />
           <AlertTitle>{t("Marks and answers are not shown yet")}</AlertTitle>
-          <AlertDescription>{t("Correct answers and marks per question are shown {value}.", { value: REVIEW_POLICY_LABELS[test.review_policy].toLowerCase() })}</AlertDescription>
+          <AlertDescription>{t("Correct answers and marks per question are shown {value}.", { value: t(REVIEW_POLICY_LABELS[test.review_policy]).toLowerCase() })}</AlertDescription>
         </Alert>
       )}
 

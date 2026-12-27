@@ -147,7 +147,7 @@ export function SessionForm({
             </Field>
           </div>
           <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-            {provider.help}
+            {tr(provider.help)}
             {provider.createUrl && (
               <a href={provider.createUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline">
                 {tr("Open {label}", { label: provider.label })} <ExternalLinkIcon className="size-3.5" aria-hidden />

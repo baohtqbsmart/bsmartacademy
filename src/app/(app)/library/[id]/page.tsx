@@ -53,7 +53,7 @@ export default async function MaterialPage({ params }: PageProps<"/library/[id]"
   const facts: [string, React.ReactNode][] = [
     ["Subject", m.subject?.name],
     ["Level", m.level?.name],
-    ["Skill", m.skill ? SKILL_LABELS[m.skill] : null],
+    ["Skill", m.skill ? tr(SKILL_LABELS[m.skill]) : null],
     ["Topic", m.topic],
     ["Author", m.owner_name || "—"],
     ["Created", formatDateTime(m.created_at)],

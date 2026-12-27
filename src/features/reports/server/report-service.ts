@@ -4,6 +4,7 @@ import { groupSummary, homeworkSummary, previousRange, summarize, type Range, ty
 import { loadHomework, loadResults } from "@/features/analytics/server/analytics-service"
 import { attendanceRate, type StatusCounts } from "@/features/attendance/summary"
 import type { Column, ReportKey, Row } from "@/features/reports/catalog"
+import { formatDate } from "@/lib/format"
 import { fromPostgrestError } from "@/lib/errors"
 import type { DbClient } from "@/lib/supabase/types"
 
@@ -526,7 +527,7 @@ async function progressReport(db: DbClient, f: ReportFilters): Promise<ReportRes
       { label: "Declined", value: String(rows.filter((r) => (r.change ?? 0) < 0).length) },
     ],
     notes: [
-      `“Before” is ${before.from} to ${before.to}, the same number of days just before the period.`,
+      `“Before” is ${formatDate(before.from)} to ${formatDate(before.to)}, the same number of days just before the period.`,
       "Averages are plain means of published result percentages; read changes based on few results with care. Bands are never converted to percentages.",
     ],
   }

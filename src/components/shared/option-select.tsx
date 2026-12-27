@@ -16,7 +16,7 @@ export type Option = { id: string; label: string }
 export function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   const t = useT()
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       <Label htmlFor={id}>{t(label)}</Label>
       {children}
     </div>

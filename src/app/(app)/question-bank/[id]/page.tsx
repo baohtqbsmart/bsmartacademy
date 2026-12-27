@@ -47,10 +47,10 @@ export default async function QuestionPage({ params }: PageProps<"/question-bank
 
   const details = [
     ["Subject", question.subject?.name ?? "—"],
-    ["Skill", question.skill ? SKILL_LABELS[question.skill] : "—"],
-    ["CEFR level", question.cefr_level ? CEFR_LABELS[question.cefr_level] : "—"],
+    ["Skill", question.skill ? tr(SKILL_LABELS[question.skill]) : "—"],
+    ["CEFR level", question.cefr_level ? tr(CEFR_LABELS[question.cefr_level]) : "—"],
     ["Topic", question.topic ?? "—"],
-    ["Difficulty", DIFFICULTY_LABELS[question.difficulty]],
+    ["Difficulty", tr(DIFFICULTY_LABELS[question.difficulty])],
     ["Grading", gradingLabel(question.question_type, asContent(question.content))],
     ["Author", question.created_by_name || "—"],
     ["Version", `${question.version} · updated ${formatDateTime(question.updated_at)}`],

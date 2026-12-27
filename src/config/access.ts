@@ -9,7 +9,7 @@ export type AccessRule = {
 
 /**
  * Who may open each protected page. Pages enforce this with
- * requireRouteAccess(); the sidebar uses it to decide what to show. RLS still
+ * requireRouteAccess(); the menu uses it to decide what to show. RLS still
  * decides which rows each user sees on the page.
  */
 export const routeAccess = {
@@ -138,6 +138,16 @@ export const routeAccess = {
   [routes.invoiceDetail]: { permission: "tuition.read", scopes: ["all"] },
   [routes.payments]: { permission: "tuition.read", scopes: ["all"] },
   [routes.tuitionReports]: { permission: "tuition.read", scopes: ["all"] },
+  // Debts: overdue families, reminders, reported transfers, pause rule.
+  [routes.tuitionDebts]: { permission: "tuition.read", scopes: ["all"] },
+  // Expenses, profit and the household-business tax report.
+  [routes.finance]: { permission: "finance.read" },
+  [routes.expenses]: { permission: "finance.read" },
+  [routes.tax]: { permission: "finance.read" },
+  [routes.taxLedger]: { permission: "finance.read" },
+  // Registrations hold contact details of people who are not students yet.
+  [routes.registrations]: { permission: "students.write" },
+  [routes.classReviews]: { permission: "reviews.read" },
   [routes.users]: { permission: "users.read" },
 } as const satisfies Record<string, AccessRule>
 

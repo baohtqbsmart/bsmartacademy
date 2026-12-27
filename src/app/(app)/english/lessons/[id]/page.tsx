@@ -58,7 +58,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/e
   return (
     <>
       <Link href={`${routes.lessons}?skill=${lesson.skill}`} className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-        <ArrowLeftIcon className="size-4" aria-hidden /> {t("{value} lessons", { value: SKILL_LABELS[lesson.skill] })}
+        <ArrowLeftIcon className="size-4" aria-hidden /> {t("{value} lessons", { value: t(SKILL_LABELS[lesson.skill]) })}
       </Link>
       <PageHeader
         title={lesson.title}
@@ -386,7 +386,7 @@ async function WorkSection({ lesson, studentId }: { lesson: Lesson; studentId: s
     <Card>
       <CardHeader>
         <CardTitle>{t("Hand in your work")}</CardTitle>
-        <CardDescription>{lesson.response_mode && RESPONSE_MODE_LABELS[lesson.response_mode]}{t(". Your teacher will give you feedback.")}</CardDescription>
+        <CardDescription>{lesson.response_mode && t(RESPONSE_MODE_LABELS[lesson.response_mode])}{t(". Your teacher will give you feedback.")}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         {lesson.status === "published" && lesson.response_mode && (

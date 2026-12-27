@@ -1,3 +1,4 @@
+import { Trans } from "@/i18n/client"
 import { ArrowLeftIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -97,7 +98,7 @@ export default async function InvoicePage({ params }: PageProps<"/tuition/invoic
             },
             { header: "Date", cell: (p) => formatDate(p.paid_on) },
             { header: "Amount", cell: (p) => <span className="tabular-nums">{formatVnd(p.amount)}</span> },
-            { header: "Method", cell: (p) => PAYMENT_METHOD_LABELS[p.method] },
+            { header: "Method", cell: (p) => <Trans>{PAYMENT_METHOD_LABELS[p.method]}</Trans> },
             { header: "Reference", cell: (p) => p.transaction_reference ?? "—" },
             { header: "Recorded by", cell: (p) => p.recorded_by_name || "—" },
             {

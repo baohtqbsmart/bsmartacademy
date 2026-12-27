@@ -38,7 +38,7 @@ export default async function RubricsPage() {
                 {r.is_system && <Badge variant="secondary">{t("Built-in")}</Badge>}
               </CardTitle>
               <CardDescription>
-                {t("{value} · maximum {maxScore}", { value: SCORING_LABELS[r.scoring], maxScore: maxScore(r.scoring, r.criteriaList) })}
+                {t("{value} · maximum {maxScore}", { value: t(SCORING_LABELS[r.scoring]), maxScore: maxScore(r.scoring, r.criteriaList) })}
                 {r.description && ` · ${r.description}`}
               </CardDescription>
               {!r.is_system && (admin || r.created_by === user.id) && (
