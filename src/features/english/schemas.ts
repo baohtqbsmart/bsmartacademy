@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ACTIVITIES, LESSON_SKILLS, PARTS_OF_SPEECH, isWorkSkill } from "@/features/english/skills"
+import { MAX_IMPORT_WORDS } from "@/features/english/word-list"
 import { responseSchema } from "@/features/tests/schemas"
 import { CEFR_LEVELS } from "@/features/tests/questions"
 import { optionalInt, optionalText, requiredText } from "@/lib/validation"
@@ -47,6 +48,25 @@ export const wordSchema = z.object({
   cefrLevel: cefr,
   topic: optionalText(100),
   published: z.boolean(),
+})
+
+/** Rows of a word list file (see word-list.ts), checked again on the server. */
+export const importWordsSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        word: requiredText(100, "Enter the word."),
+        ipa: optionalText(100),
+        partOfSpeech: z.enum(PARTS_OF_SPEECH),
+        meaningVi: requiredText(500, "Enter the Vietnamese meaning."),
+        example: optionalText(1000),
+        synonyms: z.array(z.string().trim().min(1).max(100)).max(20),
+        cefrLevel: z.enum(CEFR_LEVELS).nullable(),
+        topic: optionalText(100),
+      })
+    )
+    .min(1, "Choose a file with words to import.")
+    .max(MAX_IMPORT_WORDS, "Import at most 3,000 words at a time."),
 })
 
 export type WordFormInput = z.input<typeof wordSchema>

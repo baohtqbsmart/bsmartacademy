@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { lessonPath, lessonSubmissionPath, wordSetPath, routes } from "@/config/routes"
 import {
   clearWordMediaSchema,
+  importWordsSchema,
   lessonIdSchema,
   lessonMediaSchema,
   lessonPracticeSchema,
@@ -35,6 +36,7 @@ import {
 } from "@/features/english/server/lesson-service"
 import {
   clearWordMedia,
+  importWords,
   recordPractice,
   saveSet,
   saveWord,
@@ -59,6 +61,16 @@ export async function saveWordAction(input: unknown) {
     if (!data.wordId) redirect(`${routes.vocabulary}?q=${encodeURIComponent(data.word)}&status=${data.published ? "published" : "draft"}`)
     refresh()
     return id
+  })
+}
+
+/** Adds the words of a list that are not in the word bank yet. */
+export async function importWordsAction(input: unknown) {
+  return runAction(importWordsSchema, input, async ({ rows }) => {
+    await requirePermission("english.write")
+    const result = await importWords(await createClient(), rows)
+    refresh()
+    return result
   })
 }
 

@@ -5,21 +5,10 @@ import type { z } from "zod"
 import type { businessProfileSchema, expenseSchema, taxSettingsSchema } from "@/features/finance/schemas"
 import { computeTax, isDeductible, REVENUE_LINES, type RevenueLine, type TaxMethod, type TaxRules } from "@/features/finance/tax"
 import { AppError, fromPostgrestError } from "@/lib/errors"
+import { allRows } from "@/lib/supabase/all-rows"
 import type { DbClient } from "@/lib/supabase/types"
 
 type Range = { from: string; to: string }
-const PAGE = 1000
-
-/** The API returns at most 1,000 rows per request; totals need every row. */
-export async function allRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: Parameters<typeof fromPostgrestError>[0] | null }>) {
-  const rows: T[] = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await load(from, from + PAGE - 1)
-    if (error) throw fromPostgrestError(error)
-    rows.push(...(data ?? []))
-    if (!data || data.length < PAGE) return rows
-  }
-}
 
 export async function listExpenses(db: DbClient, { from, to }: Range) {
   const rows = await allRows((start, end) =>

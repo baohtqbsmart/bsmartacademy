@@ -36,6 +36,23 @@ const accounts: Record<string, string> = {
   "The login name and password appear at the top of this page.": "Tên đăng nhập và mật khẩu hiện ở đầu trang này.",
   "The current password stops working and the student is signed out everywhere.":
     "Mật khẩu hiện tại không dùng được nữa và em bị đăng xuất khỏi mọi thiết bị.",
+  "Import words": "Nhập từ file",
+  "Import a word list": "Nhập danh sách từ vựng",
+  "A CSV file with the columns Từ, Phiên âm, Từ loại, Nghĩa tiếng Việt, Ví dụ, Từ đồng nghĩa, Trình độ and Chủ đề. In Excel, save as CSV UTF-8. Words already in the word bank are kept as they are.":
+    "File CSV có các cột Từ, Phiên âm, Từ loại, Nghĩa tiếng Việt, Ví dụ, Từ đồng nghĩa, Trình độ và Chủ đề. Trong Excel, chọn lưu dạng CSV UTF-8. Từ đã có trong kho từ được giữ nguyên.",
+  "Add to the dictionary": "Thêm vào từ điển",
+  "{added} words added, {skipped} already there.": "Đã thêm {added} từ, {skipped} từ đã có sẵn.",
+  "Word list (CSV)": "File từ vựng (CSV)",
+  "Line {line}: {message}": "Dòng {line}: {message}",
+  "({count} more lines to correct)": "(còn {count} dòng cần sửa)",
+  "{count} words ready to add.": "Có {count} từ sẵn sàng để thêm.",
+  "The first line must name the columns: word, part of speech and meaning are required.":
+    "Dòng đầu phải là tên cột: bắt buộc có Từ, Từ loại và Nghĩa tiếng Việt.",
+  "Unknown part of speech.": "Không nhận ra từ loại.",
+  "Unknown level.": "Không nhận ra trình độ.",
+  "The file has no words.": "File không có từ nào.",
+  "Choose a file with words to import.": "Hãy chọn file có từ cần nhập.",
+  "Import at most 3,000 words at a time.": "Mỗi lần nhập tối đa 3.000 từ.",
   "Account created": "Tạo tài khoản",
   "New password issued": "Cấp mật khẩu mới",
   "Choose between 1 and 200 students.": "Hãy chọn từ 1 đến 200 học sinh.",

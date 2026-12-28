@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { ConfirmActionButton } from "@/components/shared/confirm-action-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ListFilters } from "@/components/shared/list-filters"
+import { Pagination } from "@/components/shared/pagination"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { TabNav } from "@/components/shared/tab-nav"
 import { Badge } from "@/components/ui/badge"
@@ -15,14 +16,17 @@ import { routes, wordEditPath, wordSetPath } from "@/config/routes"
 import { setWordStatusAction } from "@/features/english/actions"
 import { ContentMediaUpload, SpeakButton } from "@/features/english/components/media"
 import { SetDialog } from "@/features/english/components/set-editor"
+import { WordImportDialog } from "@/features/english/components/word-import-dialog"
 import { listSets, listTopics, listWords, withWordMedia } from "@/features/english/server/vocabulary-service"
 import { PART_OF_SPEECH_LABELS, PARTS_OF_SPEECH, STATUS_LABELS } from "@/features/english/skills"
 import { CEFR_LABELS, CEFR_LEVELS } from "@/features/tests/questions"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
-import { enumParam, firstParam } from "@/lib/search-params"
+import { enumParam, firstParam, withParams } from "@/lib/search-params"
 import { createClient } from "@/lib/supabase/server"
 import { getT } from "@/i18n/server"
+
+const WORDS_PER_PAGE = 50
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()
@@ -45,6 +49,7 @@ export default async function VocabularyPage({ searchParams }: PageProps<"/engli
         actions={
           canWrite && (
             <>
+              <WordImportDialog />
               <SetDialog />
               <Button asChild>
                 <Link href={routes.wordNew}>
@@ -118,7 +123,8 @@ async function Words({
     status: canWrite ? enumParam(params, "status", ["draft", "archived"] as const) : undefined,
   }
   const [words, topics] = await Promise.all([listWords(db, filters), listTopics(db)])
-  const rows = await withWordMedia(db, words)
+  const page = Math.min(Math.max(1, Number.parseInt(firstParam(params, "page") ?? "1", 10) || 1), Math.max(1, Math.ceil(words.length / WORDS_PER_PAGE)))
+  const rows = await withWordMedia(db, words.slice((page - 1) * WORDS_PER_PAGE, page * WORDS_PER_PAGE))
 
   return (
     <>
@@ -138,7 +144,11 @@ async function Words({
         rows={rows}
         rowKey={(w) => w.id}
         empty={<EmptyState icon={BookAIcon} title={tr("No words match")} />}
-        footer={rows.length > 0 && <p className="text-muted-foreground text-sm">{tr("{length} words", { length: rows.length })}</p>}
+        footer={
+          words.length > 0 && (
+            <Pagination page={page} pageSize={WORDS_PER_PAGE} total={words.length} hrefForPage={(p) => withParams(routes.vocabulary, { view: "words", ...filters, page: p > 1 ? String(p) : undefined })} />
+          )
+        }
         columns={[
           {
             header: "Word",

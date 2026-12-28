@@ -3,12 +3,14 @@ import "server-only"
 import type { z } from "zod"
 
 import { discardUpload, verifyUpload } from "@/features/assignments/server/file-service"
-import type { practiceSchema, setSchema, wordSchema } from "@/features/english/schemas"
+import type { importWordsSchema, practiceSchema, setSchema, wordSchema } from "@/features/english/schemas"
 import type { ContentStatus, PartOfSpeech, PracticeWord } from "@/features/english/skills"
+import { wordKey } from "@/features/english/word-list"
 import type { CefrLevel } from "@/features/tests/questions"
 import { AppError, fromPostgrestError } from "@/lib/errors"
 import { normalizeSearch } from "@/lib/search"
 import { BUCKETS, createSignedUrl } from "@/lib/storage"
+import { allRows } from "@/lib/supabase/all-rows"
 import type { DbClient } from "@/lib/supabase/types"
 import { todayInAcademy } from "@/lib/dates"
 
@@ -22,13 +24,13 @@ export async function listWords(
   db: DbClient,
   filters: { q?: string; topic?: string; cefr?: CefrLevel; pos?: PartOfSpeech; status?: ContentStatus } = {}
 ) {
-  let query = db.from("vocabulary_words").select(WORD_COLUMNS).order("word")
-  query = query.eq("status", filters.status ?? "published")
-  if (filters.topic) query = query.eq("topic", filters.topic)
-  if (filters.cefr) query = query.eq("cefr_level", filters.cefr)
-  if (filters.pos) query = query.eq("part_of_speech", filters.pos)
-  const { data, error } = await query
-  if (error) throw fromPostgrestError(error)
+  const data = await allRows((from, to) => {
+    let query = db.from("vocabulary_words").select(WORD_COLUMNS).eq("status", filters.status ?? "published")
+    if (filters.topic) query = query.eq("topic", filters.topic)
+    if (filters.cefr) query = query.eq("cefr_level", filters.cefr)
+    if (filters.pos) query = query.eq("part_of_speech", filters.pos)
+    return query.order("word").order("id").range(from, to)
+  })
   const term = normalizeSearch(filters.q ?? "")
   return term
     ? data.filter((w) => normalizeSearch(`${w.word} ${w.meaning_vi} ${w.definition_en ?? ""} ${w.topic ?? ""}`).includes(term))
@@ -55,9 +57,38 @@ export async function getWord(db: DbClient, id: string) {
 }
 
 export async function listTopics(db: DbClient) {
-  const { data, error } = await db.from("vocabulary_words").select("topic").not("topic", "is", null)
-  if (error) throw fromPostgrestError(error)
-  return [...new Set(data.map((w) => w.topic!))].sort()
+  const data = await allRows((from, to) => db.from("vocabulary_words").select("topic").not("topic", "is", null).order("id").range(from, to))
+  return [...new Set(data.map((w) => w.topic!))].sort((a, b) => a.localeCompare(b, "vi"))
+}
+
+/** Publishes new words; a word already in the bank (same part of speech) stays as it is. */
+export async function importWords(db: DbClient, rows: z.output<typeof importWordsSchema>["rows"]) {
+  const existing = await allRows((from, to) => db.from("vocabulary_words").select("word, part_of_speech").order("id").range(from, to))
+  const known = new Set(existing.map((w) => wordKey(w.word, w.part_of_speech)))
+  const fresh = rows.filter((row) => {
+    const key = wordKey(row.word, row.partOfSpeech)
+    if (known.has(key)) return false
+    known.add(key)
+    return true
+  })
+  if (fresh.length > 0) {
+    // One statement, so the list is added completely or not at all.
+    const { error } = await db.from("vocabulary_words").insert(
+      fresh.map((row) => ({
+        word: row.word,
+        ipa: row.ipa,
+        part_of_speech: row.partOfSpeech,
+        meaning_vi: row.meaningVi,
+        example: row.example,
+        synonyms: row.synonyms,
+        cefr_level: row.cefrLevel,
+        topic: row.topic,
+        status: "published" as const,
+      }))
+    )
+    if (error) throw fromPostgrestError(error)
+  }
+  return { added: fresh.length, skipped: rows.length - fresh.length }
 }
 
 export async function saveWord(db: DbClient, input: z.output<typeof wordSchema>) {

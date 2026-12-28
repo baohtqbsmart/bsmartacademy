@@ -3,8 +3,8 @@ import "server-only"
 import { z } from "zod"
 
 import type { teacherPayoutSchema, teacherRateSchema } from "@/features/finance/schemas"
-import { allRows } from "@/features/finance/server/finance-service"
 import { fromPostgrestError } from "@/lib/errors"
+import { allRows } from "@/lib/supabase/all-rows"
 import type { DbClient } from "@/lib/supabase/types"
 
 const PAYOUT = `id, teacher_id, month, kind, collected, percent, gross, paid_before, lines, note,

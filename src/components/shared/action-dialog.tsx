@@ -23,7 +23,8 @@ type ActionDialogProps = {
   title: string
   description?: string
   submitLabel: string
-  successMessage: string
+  /** Text, or a function of the action's data. */
+  successMessage: string | ((data: unknown) => string)
   /** Called on submit; return the Server Action's result. */
   onSubmit: () => Promise<ActionResult<unknown>>
   /** Called when the dialog opens, to reset field state. */
@@ -61,7 +62,7 @@ export function ActionDialog({
     startTransition(async () => {
       const result = await onSubmit()
       if (result.ok) {
-        toast.success(successMessage)
+        toast.success(typeof successMessage === "function" ? successMessage(result.data) : successMessage)
         setOpen(false)
       } else {
         const fieldMessages = Object.values(result.error.fieldErrors ?? {}).flat().filter(Boolean)

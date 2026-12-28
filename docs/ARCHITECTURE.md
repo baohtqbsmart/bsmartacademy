@@ -1016,6 +1016,9 @@ read no table except `site_settings`), `src/config/routes.test.ts` (public route
   then write auth cookies without Max-Age/Expires (`applySessionPolicy`), so they end with the
   browser session.
 - **Dictionary** (`/dictionary`): `dictionary_search()` over published words of the word bank.
+- **Word list import** (`/english/vocabulary` → Import words, `english.write`): a CSV is parsed in
+  the browser (`word-list.ts`, Vietnamese or English headers) and `importWordsAction` publishes
+  the words that are not in the bank yet; existing words are never changed.
 - **Comments** (`content_comments`) under public lessons and articles: only on pages that are
   public right now (`private.is_public_target`), author and name set by the database, 10 per
   hour per person, moderators (`site.write`) hide/show, authors delete their own, nobody edits
