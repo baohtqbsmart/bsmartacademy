@@ -382,6 +382,7 @@ describe("direct URL access per role", () => {
     // Finance
     routes.tuition,
     routes.receipt,
+    routes.studentReceipts,
     routes.tuitionPlans,
     routes.tuitionStudents,
     routes.invoices,
@@ -391,6 +392,8 @@ describe("direct URL access per role", () => {
     routes.tuitionDebts,
     routes.finance,
     routes.expenses,
+    routes.teacherPay,
+    routes.teacherVoucher,
     routes.tax,
     routes.taxLedger,
     routes.adminDashboard,
@@ -398,7 +401,7 @@ describe("direct URL access per role", () => {
     routes.classReviews,
   ]
   // Students and parents see their own / their children's tuition and receipts.
-  const familyFinance = [routes.tuition, routes.receipt]
+  const familyFinance = [routes.tuition, routes.receipt, routes.studentReceipts]
   const expected: Record<RoleCode, string[]> = {
     super_admin: adminPages,
     admin: adminPages,
@@ -417,7 +420,9 @@ describe("direct URL access per role", () => {
     routes.assessmentHistory,
     routes.assessmentRubrics,
     routes.feedbackComments,
-    // One page per report, reached from the Reports page.
+    routes.taxLedger,
+    // Opened from a student in the receipts list.
+    routes.studentReceipts,
     routes.report,
     // Ledgers are opened from the tax page.
     routes.taxLedger,

@@ -1,5 +1,6 @@
 import { ReceiptIcon } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -7,7 +8,7 @@ import { ListFilters } from "@/components/shared/list-filters"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { Badge } from "@/components/ui/badge"
 import { EXPENSE_CATEGORY_LABELS, PAYMENT_METHOD_LABELS } from "@/config/labels"
-import { routes } from "@/config/routes"
+import { routes, teacherVoucherPath } from "@/config/routes"
 import { ExpenseDialog, VoidExpenseButton } from "@/features/finance/components/finance-dialogs"
 import { EXPENSE_CATEGORIES } from "@/features/finance/schemas"
 import { getTaxSettings, listExpenses } from "@/features/finance/server/finance-service"
@@ -82,6 +83,14 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/finance
                 <span className="text-muted-foreground text-xs">
                   {e.voucher_number}
                   {e.payee && ` · ${e.payee}`}
+                  {e.payout && (
+                    <>
+                      {" · "}
+                      <Link href={teacherVoucherPath(e.payout.id)} className="underline">
+                        {t("View voucher")}
+                      </Link>
+                    </>
+                  )}
                 </span>
               </span>
             ),

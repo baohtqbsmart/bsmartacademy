@@ -19,6 +19,18 @@ export const expenseSchema = z.object({
   documentNumber: optionalText(100),
 })
 
+export const teacherRateSchema = z.object({ teacherId: z.uuid(), percent })
+
+export const teacherPayoutSchema = z.object({
+  teacherId: z.uuid(),
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Choose a month."),
+  kind: z.enum(["advance", "salary"]),
+  amount: moneyField("Amount"),
+  paidOn: isoDate,
+  method: z.enum(EXPENSE_METHODS),
+  note: optionalText(300),
+})
+
 export const voidExpenseSchema = z.object({ expenseId: z.uuid(), reason: requiredText(300, "Give a reason.") })
 
 export const businessProfileSchema = z.object({

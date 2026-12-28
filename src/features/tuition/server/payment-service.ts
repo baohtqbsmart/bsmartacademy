@@ -6,7 +6,7 @@ import type { Enums } from "@/types/database"
 
 const COLUMNS = `id, receipt_number, invoice_id, student_id, amount, paid_on, method, transaction_reference, notes,
   status, recorded_by_name, provider, void_reason, voided_at, created_at,
-  invoice:invoices(invoice_number, description, amount),
+  invoice:invoices(invoice_number, description, amount, tuition:student_tuitions(course_name)),
   student:students(student_code, full_name)`
 
 function toNumbers<T extends { amount: number; invoice: { amount: number } | null }>(row: T) {

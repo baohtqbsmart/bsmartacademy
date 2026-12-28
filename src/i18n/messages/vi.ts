@@ -16,6 +16,7 @@ import part15 from "./vi/15"
 import brand from "./vi/brand"
 import centre from "./vi/centre"
 import extra from "./vi/extra"
+import receipts from "./vi/receipts"
 
 /**
  * Vietnamese UI text, keyed by the English source string (see translate.ts).
@@ -41,4 +42,5 @@ export const vi: Readonly<Record<string, string>> = {
   ...extra,
   ...centre,
   ...brand,
+  ...receipts,
 }

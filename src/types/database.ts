@@ -269,6 +269,54 @@ export type Database = {
           },
         ]
       }
+      teacher_pay_rates: {
+        Row: { percent: number; teacher_id: string; updated_at: string }
+        Insert: { percent: number; teacher_id: string; updated_at?: string }
+        Update: { percent?: number; teacher_id?: string; updated_at?: string }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_pay_rates_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: true
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_payouts: {
+        Row: {
+          collected: number
+          created_at: string
+          expense_id: string
+          gross: number
+          id: string
+          kind: Database["public"]["Enums"]["teacher_payout_kind"]
+          lines: Json
+          month: string
+          note: string | null
+          paid_before: number
+          percent: number
+          teacher_id: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "teacher_payouts_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: true
+            referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_payouts_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_profile: {
         Row: {
           address: string | null
@@ -3404,6 +3452,20 @@ export type Database = {
       }
     }
     Views: {
+      teacher_tuition_lines: {
+        Row: {
+          amount: number
+          class_code: string
+          description: string
+          month: string
+          paid_on: string
+          payment_id: string
+          receipt_number: string
+          student_name: string
+          teacher_id: string
+        }
+        Relationships: []
+      }
       revenue_entries: {
         Row: {
           basis: string
@@ -3555,6 +3617,18 @@ export type Database = {
       review_transfer: {
         Args: { accept: boolean; reason?: string; target_claim: string }
         Returns: undefined
+      }
+      record_teacher_payout: {
+        Args: {
+          payout_amount: number
+          payout_date: string
+          payout_kind: Database["public"]["Enums"]["teacher_payout_kind"]
+          payout_method: Database["public"]["Enums"]["payment_method"]
+          payout_note?: string | null
+          target_month: string
+          target_teacher: string
+        }
+        Returns: string
       }
       void_expense: {
         Args: { reason: string; target_expense: string }
@@ -4045,6 +4119,7 @@ export type Database = {
       }
     }
     Enums: {
+      teacher_payout_kind: "advance" | "salary"
       revenue_category: "teaching" | "goods" | "other_service"
       expense_category: "materials" | "salary" | "depreciation" | "services" | "interest" | "other"
       payment_claim_status: "pending" | "confirmed" | "rejected"

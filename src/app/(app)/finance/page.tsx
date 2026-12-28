@@ -54,6 +54,9 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
               <Link href={routes.expenses}>{t("Expenses")}</Link>
             </Button>
             <Button variant="outline" asChild>
+              <Link href={routes.teacherPay}>{t("Teacher pay")}</Link>
+            </Button>
+            <Button variant="outline" asChild>
               <Link href={routes.tax}>{t("Household tax")}</Link>
             </Button>
           </>

@@ -1081,3 +1081,18 @@ read no table except `site_settings`), `src/config/routes.test.ts` (public route
 - **`/reviews`**: students rate each of their classes once and may change it; only administrators read ratings.
 
 **Tests:** `tests/db/enrolment-support.test.ts`.
+
+## 38. Tuition receipts and teacher pay
+
+- **Receipts** (`/tuition/payments`): students who have paid, each with their receipts
+  (`/tuition/receipts/[studentId]`, which prints them all) or one list of every receipt. A
+  receipt is a completed payment; families open their own (RLS). The printed sheets share
+  `components/shared/document-sheet.tsx` (receipts A5, teacher vouchers A4).
+- **Teacher pay** (`/finance/teachers`, `finance.read` / `finance.write`): a teacher earns a
+  percentage (`teacher_pay_rates`) of the tuition **collected** in the month for the classes
+  they lead (view `teacher_tuition_lines`; each payment counts for one teacher only).
+  `record_teacher_payout` writes an expense (category salary) and a `teacher_payouts` row with
+  a snapshot of the figures and receipts, so a voucher never changes. Advances are deducted;
+  the month's pay cannot exceed what is left. Voiding the expense voids the voucher.
+
+**Tests:** `tests/db/teacher-pay.test.ts`, `src/features/finance/teacher-pay.test.ts`.

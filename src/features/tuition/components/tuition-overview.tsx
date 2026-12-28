@@ -5,7 +5,8 @@ import Link from "next/link"
 import { EmptyState } from "@/components/shared/empty-state"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { PAYMENT_METHOD_LABELS } from "@/config/labels"
-import { invoicePath, receiptPath } from "@/config/routes"
+import { Button } from "@/components/ui/button"
+import { invoicePath, receiptPath, studentReceiptsPath } from "@/config/routes"
 import { PaymentStatusBadge } from "@/features/tuition/components/payment-status-badge"
 import { CancelTuitionButton } from "@/features/tuition/components/tuition-dialogs"
 import type { InvoiceListRow } from "@/features/tuition/server/invoice-service"
@@ -34,6 +35,7 @@ const money = (value: number) => <span className="tabular-nums">{formatVnd(value
 /** Tuition, invoices and payments for one student or a family. */
 export async function TuitionOverview({ tuitions, discounts, invoices, payments, showStudent, staff }: TuitionOverviewProps) {
   const tr = await getT()
+  const paidStudents = [...new Map(payments.filter((p) => p.status === "completed").map((p) => [p.student_id, p.student?.full_name ?? ""]))]
   const studentColumn = <T extends { student_name?: string | null; student?: { full_name: string } | null }>() => ({
     header: "Student",
     cell: (row: T) => row.student_name ?? row.student?.full_name ?? "—",
@@ -123,7 +125,16 @@ export async function TuitionOverview({ tuitions, discounts, invoices, payments,
       </section>
 
       <section className="grid gap-2">
-        <h2 className="font-semibold">{tr("Payment history")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{tr("Tuition receipts")}</h2>
+          <div className="flex flex-wrap gap-2">
+            {paidStudents.map(([id, name]) => (
+              <Button key={id} variant="outline" size="sm" asChild>
+                <Link href={studentReceiptsPath(id)}>{paidStudents.length > 1 ? tr("Receipts of {name}", { name }) : tr("View and print all receipts")}</Link>
+              </Button>
+            ))}
+          </div>
+        </div>
         <SimpleTable
           rows={payments}
           rowKey={(p) => p.id}
@@ -139,10 +150,19 @@ export async function TuitionOverview({ tuitions, discounts, invoices, payments,
             },
             ...(showStudent ? [studentColumn<PaymentListRow>()] : []),
             { header: "Date", cell: (p) => formatDate(p.paid_on) },
-            { header: "Invoice", cell: (p) => <span className="font-mono text-xs">{p.invoice?.invoice_number}</span> },
+            { header: "Description", cell: (p) => <span className="block min-w-40 whitespace-normal">{p.invoice?.description}</span> },
             { header: "Amount", cell: (p) => money(p.amount) },
             { header: "Method", cell: (p) => <Trans>{PAYMENT_METHOD_LABELS[p.method]}</Trans> },
             { header: "Status", cell: (p) => <PaymentStatusBadge status={p.status} /> },
+            {
+              header: "",
+              key: "view",
+              cell: (p) => (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={receiptPath(p.id)}>{tr("View receipt")}</Link>
+                </Button>
+              ),
+            },
           ]}
         />
       </section>

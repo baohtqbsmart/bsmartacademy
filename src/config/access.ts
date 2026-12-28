@@ -132,6 +132,7 @@ export const routeAccess = {
   // Students/parents: the tuition overview and receipts (RLS limits rows).
   [routes.tuition]: { permission: "tuition.read" },
   [routes.receipt]: { permission: "tuition.read" },
+  [routes.studentReceipts]: { permission: "tuition.read" },
   [routes.tuitionPlans]: { permission: "tuition.read", scopes: ["all"] },
   [routes.tuitionStudents]: { permission: "tuition.read", scopes: ["all"] },
   [routes.invoices]: { permission: "tuition.read", scopes: ["all"] },
@@ -143,6 +144,8 @@ export const routeAccess = {
   // Expenses, profit and the household-business tax report.
   [routes.finance]: { permission: "finance.read" },
   [routes.expenses]: { permission: "finance.read" },
+  [routes.teacherPay]: { permission: "finance.read" },
+  [routes.teacherVoucher]: { permission: "finance.read" },
   [routes.tax]: { permission: "finance.read" },
   [routes.taxLedger]: { permission: "finance.read" },
   // Registrations hold contact details of people who are not students yet.

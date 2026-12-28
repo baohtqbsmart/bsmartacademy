@@ -11,7 +11,7 @@ type Range = { from: string; to: string }
 const PAGE = 1000
 
 /** The API returns at most 1,000 rows per request; totals need every row. */
-async function allRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: Parameters<typeof fromPostgrestError>[0] | null }>) {
+export async function allRows<T>(load: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: Parameters<typeof fromPostgrestError>[0] | null }>) {
   const rows: T[] = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await load(from, from + PAGE - 1)
@@ -25,7 +25,7 @@ export async function listExpenses(db: DbClient, { from, to }: Range) {
   const rows = await allRows((start, end) =>
     db
       .from("expenses")
-      .select("id, voucher_number, spent_on, category, description, payee, amount, method, document_number, status, recorded_by_name, void_reason")
+      .select("id, voucher_number, spent_on, category, description, payee, amount, method, document_number, status, recorded_by_name, void_reason, payout:teacher_payouts(id)")
       .gte("spent_on", from)
       .lte("spent_on", to)
       .order("spent_on", { ascending: false })
