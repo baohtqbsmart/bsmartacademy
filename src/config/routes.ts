@@ -4,6 +4,7 @@ export const routes = {
   forgotPassword: "/forgot-password",
   register: "/register",
   authConfirm: "/auth/confirm",
+  authLink: "/auth/link",
   signOut: "/auth/sign-out",
   setPassword: "/auth/set-password",
   dashboard: "/dashboard",
@@ -212,6 +213,7 @@ export const publicRoutes: readonly string[] = [
   routes.register,
   routes.forgotPassword,
   routes.authConfirm,
+  routes.authLink,
   routes.signOut,
 ]
 

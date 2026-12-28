@@ -53,12 +53,12 @@ redeploy. CI fails the build if a secret-looking string appears in `.next/static
    sign-ins; e-mail provider on; *Secure password change* on; minimum password length 8 with
    "letters and digits".
 5. **Auth → URL Configuration:** Site URL = `NEXT_PUBLIC_SITE_URL`; Redirect URLs =
-   `https://<your-domain>/auth/confirm` (and the staging domain for the staging project).
+   `https://<your-domain>/auth/confirm` and `https://<your-domain>/auth/link` (and the staging domain for the staging project).
 6. **Auth → Emails → Templates:** paste `supabase/templates/confirmation.html` (Confirm signup), `invite.html`, `recovery.html` and
    `email_change.html` (subjects are in `supabase/config.toml`). They link to `/auth/confirm`
    with a token hash; the default templates would not sign invited users in.
-7. **Auth → Emails → SMTP:** configure a real SMTP sender (the built-in one is rate-limited and
-   for testing only). Set the rate limits (Auth → Rate Limits) to at most the values in
+7. **Auth → Emails → SMTP:** configure a real SMTP sender (the built-in one only sends to
+   members of the Supabase organisation, a few e-mails an hour). Set the rate limits (Auth → Rate Limits) to at most the values in
    `config.toml`.
 8. **First administrator:** invite yourself (Auth → Users → Invite), accept the e-mail, then in
    the SQL editor: `update public.profiles set role_code = 'super_admin' where email = '…';`.

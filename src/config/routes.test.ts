@@ -30,7 +30,7 @@ describe("safeRedirectPath", () => {
 })
 
 describe("isPublicRoute", () => {
-  it.each([routes.home, routes.programs, "/programs/ANH", routes.about, routes.contact, routes.resources, "/resources/abc", "/lessons/present-simple", routes.articles, "/articles/tips", "/verify/abc123", routes.login, routes.forgotPassword, routes.authConfirm, routes.signOut])("%s is public", (route) => {
+  it.each([routes.home, routes.programs, "/programs/ANH", routes.about, routes.contact, routes.resources, "/resources/abc", "/lessons/present-simple", routes.articles, "/articles/tips", "/verify/abc123", routes.login, routes.forgotPassword, routes.authConfirm, routes.authLink, routes.signOut])("%s is public", (route) => {
     expect(isPublicRoute(route)).toBe(true)
   })
 

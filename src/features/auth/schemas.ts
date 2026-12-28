@@ -63,6 +63,12 @@ export const setPasswordSchema = z
     path: ["confirmPassword"],
   })
 
+/** Session handed over by /auth/link; Supabase verifies the tokens. */
+export const emailLinkSchema = z.object({
+  accessToken: z.string().min(1).max(8192),
+  refreshToken: z.string().min(1).max(1024),
+})
+
 /** Email link types accepted by /auth/confirm. */
 export const emailOtpTypeSchema = z.enum([
   "signup",

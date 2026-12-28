@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest"
  * (requirePermission / requireUser); the database then checks the rows.
  * Only the sign-in family, course registration by visitors and the interface-language switch are public by design.
  */
-const PUBLIC_ACTIONS = new Set(["signInAction", "signOutAction", "requestPasswordResetAction", "setLocaleAction", "signUpAction", "submitRegistrationAction"])
+const PUBLIC_ACTIONS = new Set(["signInAction", "signOutAction", "requestPasswordResetAction", "setLocaleAction", "signUpAction", "completeEmailLinkAction", "submitRegistrationAction"])
 
 const srcDir = path.resolve(import.meta.dirname, "../../src")
 

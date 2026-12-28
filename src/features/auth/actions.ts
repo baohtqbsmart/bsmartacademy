@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 
 import { routes, safeRedirectPath } from "@/config/routes"
 import {
+  emailLinkSchema,
   forgotPasswordSchema,
   setPasswordSchema,
   signInSchema,
@@ -14,6 +15,7 @@ import { runAction } from "@/lib/action"
 import { requireUser } from "@/lib/auth/session"
 import { getPublicEnv } from "@/lib/env"
 import { AppError, fromAuthError } from "@/lib/errors"
+import { createEmailLinkClient } from "@/lib/supabase/email-links"
 import { createClient } from "@/lib/supabase/server"
 import { SESSION_ONLY_COOKIE } from "@/lib/supabase/session-cookies"
 
@@ -42,10 +44,9 @@ export async function signOutAction() {
  */
 export async function signUpAction(input: unknown) {
   return runAction(signUpSchema, input, async ({ fullName, email, password }) => {
-    const supabase = await createClient()
-    const redirectTo = new URL(routes.authConfirm, getPublicEnv().NEXT_PUBLIC_SITE_URL)
+    const redirectTo = new URL(routes.authLink, getPublicEnv().NEXT_PUBLIC_SITE_URL)
     redirectTo.searchParams.set("next", routes.dashboard)
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await createEmailLinkClient().auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName }, emailRedirectTo: redirectTo.toString() },
@@ -58,23 +59,36 @@ export async function signUpAction(input: unknown) {
     }
     // With e-mail confirmation on there is no session yet: the page asks the
     // user to check their inbox. Without it, they are signed in straight away.
-    if (data?.session) redirect(routes.dashboard)
+    if (data?.session) {
+      const supabase = await createClient()
+      await supabase.auth.setSession(data.session)
+      redirect(routes.dashboard)
+    }
     return { checkEmail: true }
   })
 }
 
 export async function requestPasswordResetAction(input: unknown) {
   return runAction(forgotPasswordSchema, input, async ({ email }) => {
-    const supabase = await createClient()
-    const redirectTo = new URL(routes.authConfirm, getPublicEnv().NEXT_PUBLIC_SITE_URL)
+    const redirectTo = new URL(routes.authLink, getPublicEnv().NEXT_PUBLIC_SITE_URL)
     redirectTo.searchParams.set("next", routes.setPassword)
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(email, {
       redirectTo: redirectTo.toString(),
     })
     // Never reveal whether an account exists; only surface rate limiting.
     if (error?.code?.startsWith("over_")) throw fromAuthError(error)
     if (error) console.error("[auth] password reset failed", error)
+  })
+}
+
+/** Signs in the person who opened an e-mail link (tokens from /auth/link). */
+export async function completeEmailLinkAction(input: unknown, next?: string) {
+  return runAction(emailLinkSchema, input, async ({ accessToken, refreshToken }) => {
+    const supabase = await createClient()
+    const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+    if (error) throw fromAuthError(error)
+    redirect(safeRedirectPath(next))
   })
 }
 

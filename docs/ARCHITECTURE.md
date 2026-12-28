@@ -241,6 +241,9 @@ Planned shared components, added when the first module needs them: `DataTable`
 - Email links (invite, recovery) land on `/auth/confirm`, which supports both the
   token-hash template and the PKCE `code` flow, then sends invited/recovering users to
   `/auth/set-password`.
+- Password-reset and sign-up requests use `createEmailLinkClient()` (implicit flow): with
+  Supabase's default templates their links open `/auth/link`, which works in any browser. PKCE
+  links would only work in the browser that asked for them, which fails on phones.
 - `getCurrentUser()` (React `cache`d per request) returns the verified user
   **joined with their profile**. Deactivated accounts are signed out via
   `/auth/sign-out?reason=inactive`.
