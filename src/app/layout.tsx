@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter, Playfair_Display } from "next/font/google"
+import { Be_Vietnam_Pro, Geist_Mono, Inter } from "next/font/google"
 
 import { Providers } from "@/components/providers"
 import { siteConfig } from "@/config/site"
@@ -14,9 +14,10 @@ const inter = Inter({
   subsets: ["latin", "latin-ext", "vietnamese"],
 })
 
-// Headings (brand typography); Inter carries body text and UI.
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+// Headings: drawn for Vietnamese, and close to the logo's wordmark. Inter carries body text and UI.
+const beVietnam = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam",
+  weight: ["600", "700", "800"],
   subsets: ["latin", "latin-ext", "vietnamese"],
 })
 
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${beVietnam.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <Providers locale={locale}>{children}</Providers>

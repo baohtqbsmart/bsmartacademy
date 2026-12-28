@@ -27,7 +27,7 @@ export default async function ProgramsPage() {
     <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-6 pb-20 sm:px-6">
       <Reveal className="grid max-w-3xl gap-3">
         <p className="text-primary text-sm font-semibold tracking-[0.2em] uppercase">{t("Courses")}</p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t("Explore the courses at BSmart Academy")}</h1>
+        <h1 className="text-primary text-4xl font-semibold sm:text-5xl">{t("Explore the courses at BSmart Academy")}</h1>
         <p className="text-muted-foreground text-lg">{t("Choose a subject to see its courses, levels and who it is for.")}</p>
       </Reveal>
 

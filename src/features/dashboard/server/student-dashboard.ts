@@ -6,8 +6,10 @@ import { listStudentAssignments } from "@/features/assignments/server/assignment
 import { listClasses } from "@/features/classes/server/class-service"
 import { listNotifications } from "@/features/communication/server/communication-service"
 import { listSessions } from "@/features/online/server/session-service"
+import { listStudentMaterials } from "@/features/library/server/library-service"
 import { loadCompletionByClass, loadStreak } from "@/features/progress/server/progress-service"
 import { listTimetableEntries } from "@/features/timetable/server/timetable-service"
+import { listInvoices } from "@/features/tuition/server/invoice-service"
 import { addDays, isoWeekday, isWithin, todayInAcademy } from "@/lib/dates"
 import type { DbClient } from "@/lib/supabase/types"
 
@@ -24,7 +26,7 @@ export async function loadStudentDashboard(db: DbClient, studentId: string, now:
   const results: Range = { from: addDays(today, 1 - RESULTS_DAYS), to: today, days: RESULTS_DAYS }
   const attendanceRange: Range = { from: addDays(today, 1 - ATTENDANCE_DAYS), to: today, days: ATTENDANCE_DAYS }
 
-  const [classes, work, scored, attendance, slots, sessions, notifications] = await Promise.all([
+  const [classes, work, scored, attendance, slots, sessions, notifications, materials, invoices] = await Promise.all([
     listClasses(db, { status: "current" }),
     listStudentAssignments(db, "family", studentId),
     loadResults(db, results, { studentId }),
@@ -32,6 +34,8 @@ export async function loadStudentDashboard(db: DbClient, studentId: string, now:
     listTimetableEntries(db),
     listSessions(db, { from: today, to: today }),
     listNotifications(db, { unreadOnly: false, limit: 5 }),
+    listStudentMaterials(db, studentId),
+    listInvoices(db, { studentId }),
   ])
 
   const open = work
@@ -46,8 +50,19 @@ export async function loadStudentDashboard(db: DbClient, studentId: string, now:
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
   const todaySessions = sessions.filter((s) => s.status !== "cancelled")
 
+  const billed = invoices.filter((i) => i.invoice_status !== "void")
+  const unpaid = billed.filter((i) => i.remaining > 0)
+
   return {
     today,
+    materials: materials.slice(0, 4),
+    tuition: {
+      invoices: billed.length,
+      paid: billed.reduce((sum, i) => sum + i.paid, 0),
+      // What is payable now or soon; the full list is on the tuition page.
+      remaining: unpaid.reduce((sum, i) => sum + i.remaining, 0),
+      next: unpaid[0] ?? null,
+    },
     classes,
     completion,
     streak,

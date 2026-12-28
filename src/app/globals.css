@@ -8,9 +8,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-playfair);
+  --font-heading: var(--font-be-vietnam);
   --font-mono: var(--font-geist-mono);
-  --color-brand-navy: var(--brand-navy);
+  --color-brand-dark: var(--brand-dark);
+  --color-leaf: var(--leaf);
+  --color-leaf-foreground: var(--leaf-foreground);
+  --color-gold: var(--gold);
+  --color-amber-cta: var(--amber-cta);
   --color-brand-beige: var(--brand-beige);
   --color-brand-cream: var(--brand-cream);
   --color-success: var(--success);
@@ -46,48 +50,56 @@
 }
 
 /*
- * Brand palette, taken from the BSmart Academy logo: the logo brown (#7b3f00) is the
- * primary colour on a warm cream surface; navy is the accent (secondary actions,
- * focus rings, section labels). The --series-* chart slots are left as validated.
+ * Brand palette, from the BSmart Academy logo and mascot: deep brown for headings
+ * and brand actions, dragon green ("leaf") for learning actions, gold for accents,
+ * all on warm cream. Text on every pair below meets WCAG AA.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --brand-brown: #7b3f00;
-  --brand-cream: #f7f6f2;
-  --brand-navy: #1f2f55;
+  --brand-cream: #fbf3e4;
+  --brand-dark: #4a260b;
+  --leaf: #1f6e3d;
+  --leaf-foreground: #ffffff;
+  --gold: #d59b2c;
+  --amber-cta: #b85a08;
   --brand-beige: #d4a574;
-  --success: #2e9a50;
+  --success: #24834a;
   --success-foreground: #ffffff;
-  --background: #faf8f4;
-  --foreground: #2a1d12;
+  --background: #fdfaf4;
+  --foreground: #2b1a0e;
   --card: #ffffff;
-  --card-foreground: #2a1d12;
+  --card-foreground: #2b1a0e;
   --popover: #ffffff;
-  --popover-foreground: #2a1d12;
-  --primary: #7b3f00;
-  --primary-foreground: #fbf7f1;
-  --secondary: #e7ecf5;
-  --secondary-foreground: #1f2f55;
-  --muted: #f1ece4;
-  --muted-foreground: #6b5d51;
-  --accent: #f3e7d8;
-  --accent-foreground: #5a2e00;
+  --popover-foreground: #2b1a0e;
+  --primary: #643410;
+  --primary-foreground: #fffaf2;
+  --secondary: #f8ecd3;
+  --secondary-foreground: #5a3208;
+  --muted: #f6efe3;
+  --muted-foreground: #695a4c;
+  --accent: #f6ead6;
+  --accent-foreground: #4a260b;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e6ded3;
-  --input: #dcd2c5;
-  --ring: #2c3f6e;
-  /* Validated categorical series slots (dataviz reference palette; light). */
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
+  --border: #eadfcd;
+  --input: #dccfba;
+  --ring: #2f7d4c;
+  /* Two-series charts: logo brown and horn gold, apart in lightness as well as hue. */
+  --series-1: #7b3f00;
+  --series-2: #c78a1b;
   --chart-1: #7b3f00;
-  --chart-2: #1f2f55;
-  --chart-3: #b06a2c;
-  --chart-4: #4a6199;
+  --chart-2: #1f6e3d;
+  --chart-3: #c78a1b;
+  --chart-4: #5b8c5a;
   --chart-5: #d9b48a;
 }
 
 .dark {
-  --brand-navy: #9db2e0;
+  --brand-dark: #2b1709;
+  --leaf: #3f9a62;
+  --leaf-foreground: #08170d;
+  --gold: #e0ad4a;
+  --amber-cta: #e08a34;
   --brand-beige: #b98552;
   --success: #4cc27a;
   --success-foreground: #0d2416;
@@ -99,8 +111,8 @@
   --popover-foreground: #f3ece3;
   --primary: #d4924f;
   --primary-foreground: #1e1208;
-  --secondary: #1f2b47;
-  --secondary-foreground: #d6e0f5;
+  --secondary: #3a2b16;
+  --secondary-foreground: #f3dfb8;
   --muted: #2a221b;
   --muted-foreground: #b3a596;
   --accent: #33271c;
@@ -108,15 +120,33 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: rgb(255 240 220 / 10%);
   --input: rgb(255 240 220 / 16%);
-  --ring: #7f9bd6;
+  --ring: #5fb780;
   /* Same hues stepped for the dark surface (validated separately). */
-  --series-1: #3987e5;
-  --series-2: #d95926;
+  --series-1: #c98a52;
+  --series-2: #efcf83;
   --chart-1: #d4924f;
-  --chart-2: #7f9bd6;
-  --chart-3: #e8b98a;
-  --chart-4: #4a6199;
+  --chart-2: #5fb780;
+  --chart-3: #e6bd62;
+  --chart-4: #8fb88d;
   --chart-5: #8a5a2e;
+}
+
+/* Mascot banners stay cream in dark mode: the mascot is drawn for a light ground. */
+.brand-surface {
+  --background: #fdfaf4;
+  --foreground: #2b1a0e;
+  --card: #ffffff;
+  --card-foreground: #2b1a0e;
+  --muted-foreground: #695a4c;
+  --primary: #643410;
+  --primary-foreground: #fffaf2;
+  --leaf: #1f6e3d;
+  --leaf-foreground: #ffffff;
+  --amber-cta: #b85a08;
+  --accent: #f6ead6;
+  --accent-foreground: #4a260b;
+  --border: #eadfcd;
+  color: var(--foreground);
 }
 
 @layer base {
@@ -128,7 +158,7 @@
   }
   h1,
   h2 {
-    @apply font-heading tracking-tight;
+    @apply font-heading text-balance tracking-tight;
   }
 }
 

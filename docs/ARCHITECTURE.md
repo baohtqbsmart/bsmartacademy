@@ -950,9 +950,17 @@ Vietnamese entry, or when a translation uses a placeholder the English text does
   (`set_subject_website`) and testimonials. Pictures go to the public `site-media` bucket.
 - **Logo:** used exactly as supplied (`public/brand`); the header lockup places the unchanged
   mark and wordmark side by side. No filters or recolouring; dark surfaces use the cream tile.
-- **Look:** Playfair Display for headings, Inter for text; brown primary, cream surfaces, navy
-  accents (public footer), green for learning progress. Default pictures are brand SVG illustrations
-  (`components/brand`) until real photos are uploaded.
+- **Look:** Be Vietnam Pro for headings, Inter for text; brown for headings and brand actions, dragon
+  green (`leaf`) for learning actions, orange (`amber`) for enrolment, gold accents on cream. Light is
+  the default theme. Each subject has one colour (`SUBJECT_TONES`), as on the mascot's books.
+- **Mascot:** the dragon is cut out of the academy's artwork (`public/brand/mascot-*.webp`) and shown
+  on cream only (`.brand-surface`), in the home hero, sign-in pages, welcome banners (`MascotBanner`)
+  and the floating help button (`MascotHelp`, to `/faq` or `/support`). A hero picture uploaded by
+  staff replaces it on the home page.
+- **App header:** brand row, then one row with every function (`SectionBar`): a section with one page
+  is a plain link, others open a menu. Staff home: `loadStaffDashboard` + `StaffHome`; money shows
+  only to accounts that may open the finance pages.
+- **Advice form** on the home page (`AdviceForm`) writes the same registration as `/enrol`.
 - **Motion** (`motion` library, `components/motion`): page fade/slide (`(app)/template.tsx`),
   sticky shrinking header, staggered hero and cards, scroll reveal (once), progress bars that
   fill, animated active states in the top menu and phone tab bar. `MotionConfig

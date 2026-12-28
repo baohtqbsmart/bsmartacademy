@@ -26,7 +26,7 @@ export async function TabNav({ tabs, active, label }: TabNavProps) {
                 className={cn(
                   "-mb-px inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium transition-colors",
                   isActive
-                    ? "border-primary text-foreground"
+                    ? "border-leaf text-leaf"
                     : "text-muted-foreground hover:text-foreground border-transparent"
                 )}
               >

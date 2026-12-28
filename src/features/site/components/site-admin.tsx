@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
 
-import { HeroIllustration } from "@/components/brand/hero-illustration"
+import { MascotStudy } from "@/components/brand/mascot"
 import { SUBJECT_ICON_COMPONENTS, SUBJECT_ICON_LABELS, SUBJECT_ICONS, SubjectArt, subjectIcon, type SubjectIcon } from "@/components/brand/subject-art"
 import { ConfirmActionButton } from "@/components/shared/confirm-action-button"
 import { FormAlert } from "@/components/shared/form-alert"
@@ -105,7 +105,7 @@ export function HeroImageEditor({ path }: { path: string | null }) {
       folder="hero"
       path={path}
       onSave={(next) => setHeroImageAction({ path: next })}
-      fallback={<HeroIllustration className="size-full object-cover" />}
+      fallback={<MascotStudy className="bg-brand-cream size-full object-contain" />}
     />
   )
 }

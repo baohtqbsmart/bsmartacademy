@@ -11,16 +11,16 @@ export async function PublicFooter({ settings }: { settings: SiteSettings | null
   const t = await getT()
   const year = new Date().getFullYear()
   return (
-    <footer className="bg-brand-navy text-[#e6e1d8] dark:bg-[#0f141f]">
+    <footer className="bg-[#4a260b] text-[#f3e6d2] dark:bg-[#22130a]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div className="grid content-start gap-4">
           <BrandLogo className="w-28 rounded-2xl bg-[var(--brand-cream)] p-3" />
-          <p className="max-w-xs text-sm text-[#e6e1d8]/80">
+          <p className="max-w-xs text-sm text-[#f3e6d2]/80">
             {t("BSmart Academy accompanies you on the journey to master knowledge and develop your skills.")}
           </p>
         </div>
         <div className="grid content-start gap-3">
-          <h2 className="font-heading text-lg text-[var(--brand-beige)]">{t("Explore")}</h2>
+          <h2 className="font-heading text-lg text-[#efc470]">{t("Explore")}</h2>
           <ul className="grid gap-2 text-sm">
             {PUBLIC_LINKS.map((link) => (
               <li key={link.href}>
@@ -37,11 +37,11 @@ export async function PublicFooter({ settings }: { settings: SiteSettings | null
           </ul>
         </div>
         <div className="grid content-start gap-3">
-          <h2 className="font-heading text-lg text-[var(--brand-beige)]">{t("Contact")}</h2>
+          <h2 className="font-heading text-lg text-[#efc470]">{t("Contact")}</h2>
           <ul className="grid gap-2 text-sm">
             {settings?.contact_phone && (
               <li className="flex items-center gap-2">
-                <PhoneIcon className="size-4 shrink-0" aria-hidden />
+                <PhoneIcon className="size-4 shrink-0" aria-hidden /> {t("Hotline")}:
                 <a href={`tel:${settings.contact_phone.replace(/[^\d+]/g, "")}`} className="hover:text-white">
                   {settings.contact_phone}
                 </a>
@@ -76,7 +76,7 @@ export async function PublicFooter({ settings }: { settings: SiteSettings | null
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-[#e6e1d8]/60 sm:px-6">© {year} BSmart Academy</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-[#f3e6d2]/60 sm:px-6">© {year} BSmart Academy</p>
       </div>
     </footer>
   )

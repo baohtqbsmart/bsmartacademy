@@ -73,11 +73,11 @@ export async function StudentCourses({
                           <span className="tabular-nums">{progress}%</span>
                         </span>
                         <span className="bg-muted block h-1.5 overflow-hidden rounded-full" aria-hidden>
-                          <ProgressFill value={progress} className={completed !== null ? "bg-success rounded-full" : "bg-primary rounded-full"} />
+                          <ProgressFill value={progress} className={completed !== null ? "bg-success rounded-full" : "bg-leaf rounded-full"} />
                         </span>
                       </div>
                     )}
-                    <span className="text-primary mt-2 inline-flex items-center gap-1 text-sm font-medium">
+                    <span className="text-leaf mt-2 inline-flex items-center gap-1 text-sm font-medium">
                       {t("Go to class")}
                       <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                     </span>

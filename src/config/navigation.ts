@@ -25,6 +25,7 @@ import {
   FolderOpenIcon,
   TrendingUpIcon,
   HeartHandshakeIcon,
+  HouseIcon,
   GaugeIcon,
   SparklesIcon,
   FileBarChartIcon,
@@ -59,16 +60,18 @@ export type NavItem = {
 
 export type NavSection = {
   label: string
+  icon: LucideIcon
   items: NavItem[]
 }
 
 /**
- * Top menu: one dropdown per section. Add an entry only when the route exists. Visibility is
+ * Top menu: one dropdown per section, or a plain link when a section holds one page. Add an entry only when the route exists. Visibility is
  * derived from config/access.ts, the same rules the pages enforce.
  */
 export const navigation: NavSection[] = [
   {
     label: "Overview",
+    icon: HouseIcon,
     items: [
       { title: "Dashboard", href: routes.dashboard, icon: LayoutDashboardIcon },
       { title: "Admin dashboard", href: routes.adminDashboard, icon: GaugeIcon },
@@ -79,15 +82,8 @@ export const navigation: NavSection[] = [
     ],
   },
   {
-    label: "Communication",
-    items: [
-      { title: "Announcements", href: routes.announcements, icon: MegaphoneIcon },
-      { title: "Messages", href: routes.messages, icon: MessagesSquareIcon },
-      { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
-    ],
-  },
-  {
     label: "Academics",
+    icon: PresentationIcon,
     items: [
       { title: "Timetable", href: routes.timetable, icon: CalendarDaysIcon },
       { title: "Online classes", href: routes.online, icon: VideoIcon },
@@ -104,17 +100,8 @@ export const navigation: NavSection[] = [
     ],
   },
   {
-    label: "English",
-    items: [
-      { title: "English dashboard", href: routes.english, icon: LanguagesIcon },
-      { title: "Vocabulary", href: routes.vocabulary, icon: BookAIcon },
-      { title: "Lessons", href: routes.lessons, icon: NotebookTextIcon },
-      { title: "Writing & speaking", href: routes.assessments, icon: PenLineIcon },
-      { title: "Dictionary", href: routes.dictionary, icon: BookMarkedIcon },
-    ],
-  },
-  {
     label: "People",
+    icon: UsersIcon,
     items: [
       { title: "Registrations", href: routes.registrations, icon: ClipboardPenIcon },
       { title: "Students", href: routes.students, icon: GraduationCapIcon },
@@ -125,6 +112,7 @@ export const navigation: NavSection[] = [
   },
   {
     label: "Finance",
+    icon: WalletIcon,
     items: [
       { title: "Tuition", href: routes.tuition, icon: WalletIcon },
       { title: "Student tuition", href: routes.tuitionStudents, icon: ReceiptTextIcon },
@@ -139,7 +127,28 @@ export const navigation: NavSection[] = [
     ],
   },
   {
+    label: "English",
+    icon: LanguagesIcon,
+    items: [
+      { title: "English dashboard", href: routes.english, icon: LanguagesIcon },
+      { title: "Vocabulary", href: routes.vocabulary, icon: BookAIcon },
+      { title: "Lessons", href: routes.lessons, icon: NotebookTextIcon },
+      { title: "Writing & speaking", href: routes.assessments, icon: PenLineIcon },
+      { title: "Dictionary", href: routes.dictionary, icon: BookMarkedIcon },
+    ],
+  },
+  {
+    label: "Communication",
+    icon: MessagesSquareIcon,
+    items: [
+      { title: "Announcements", href: routes.announcements, icon: MegaphoneIcon },
+      { title: "Messages", href: routes.messages, icon: MessagesSquareIcon },
+      { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
+    ],
+  },
+  {
     label: "Administration",
+    icon: ShieldCheckIcon,
     items: [
       { title: "Users & roles", href: routes.users, icon: ShieldCheckIcon },
       { title: "Website", href: routes.website, icon: GlobeIcon },
@@ -155,19 +164,32 @@ export const navigation: NavSection[] = [
  */
 export const learnerNavigation: NavSection[] = [
   {
-    label: "Learning",
+    label: "Home",
+    icon: HouseIcon,
+    items: [{ title: "Home", href: routes.dashboard, icon: LayoutDashboardIcon }],
+  },
+  {
+    label: "My courses",
+    icon: BookOpenIcon,
     items: [
-      { title: "Dashboard", href: routes.dashboard, icon: LayoutDashboardIcon },
       { title: "My courses", href: routes.classes, icon: BookOpenIcon },
-      { title: "Assignments", href: routes.assignments, icon: ClipboardListIcon },
-      { title: "Tests", href: routes.tests, icon: FileCheckIcon },
       { title: "Timetable", href: routes.timetable, icon: CalendarDaysIcon },
       { title: "Online classes", href: routes.online, icon: VideoIcon },
+      { title: "Attendance", href: routes.attendance, icon: CalendarCheckIcon },
+    ],
+  },
+  {
+    label: "Lessons & homework",
+    icon: ClipboardListIcon,
+    items: [
+      { title: "Assignments", href: routes.assignments, icon: ClipboardListIcon },
+      { title: "Tests", href: routes.tests, icon: FileCheckIcon },
       { title: "Materials", href: routes.library, icon: FolderOpenIcon },
     ],
   },
   {
     label: "English",
+    icon: LanguagesIcon,
     items: [
       { title: "English dashboard", href: routes.english, icon: LanguagesIcon },
       { title: "Vocabulary", href: routes.vocabulary, icon: BookAIcon },
@@ -177,12 +199,22 @@ export const learnerNavigation: NavSection[] = [
     ],
   },
   {
-    label: "My progress",
+    label: "Grades",
+    icon: AwardIcon,
     items: [
       { title: "Learning progress", href: routes.analytics, icon: TrendingUpIcon },
       { title: "Certificates", href: routes.certificates, icon: AwardIcon },
-      { title: "Attendance", href: routes.attendance, icon: CalendarCheckIcon },
-      { title: "Tuition", href: routes.tuition, icon: WalletIcon },
+    ],
+  },
+  {
+    label: "Tuition",
+    icon: WalletIcon,
+    items: [{ title: "Tuition", href: routes.tuition, icon: WalletIcon }],
+  },
+  {
+    label: "Help",
+    icon: LifeBuoyIcon,
+    items: [
       { title: "Announcements", href: routes.announcements, icon: MegaphoneIcon },
       { title: "Help & support", href: routes.support, icon: LifeBuoyIcon },
     ],
@@ -193,6 +225,7 @@ export const learnerNavigation: NavSection[] = [
 export const memberNavigation: NavSection[] = [
   {
     label: "Learning",
+    icon: BookOpenIcon,
     items: [
       { title: "Dashboard", href: routes.dashboard, icon: LayoutDashboardIcon },
       { title: "Free lessons", href: routes.resources, icon: NotebookTextIcon },

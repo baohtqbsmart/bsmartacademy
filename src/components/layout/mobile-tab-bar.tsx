@@ -36,7 +36,7 @@ export function MobileTabBar({ permissions, roleCode }: { permissions: Permissio
   return (
     <nav
       aria-label={t("Main")}
-      className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
+      className="bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((tab) => {
@@ -48,13 +48,13 @@ export function MobileTabBar({ permissions, roleCode }: { permissions: Permissio
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
-                  active ? "text-primary" : "text-muted-foreground"
+                  active ? "text-leaf" : "text-muted-foreground"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="tab-active"
-                    className="bg-primary absolute top-0 h-0.5 w-10 rounded-full"
+                    className="bg-leaf absolute top-0 h-0.5 w-10 rounded-full"
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}

@@ -5,13 +5,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 
-import { BrandMark } from "@/components/layout/brand"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { navigationFor, type NavSection } from "@/config/navigation"
-import { routes } from "@/config/routes"
-import { siteConfig } from "@/config/site"
 import { useT } from "@/i18n/client"
 import type { PermissionGrants } from "@/lib/auth/permissions"
 import { cn } from "@/lib/utils"
@@ -29,38 +26,46 @@ function useSections({ permissions, roleCode }: TopNavProps) {
   return { sections, activeHref }
 }
 
-/** The brand and every function of the app, across the top of the page; the content scrolls below. */
-export function TopNav(props: TopNavProps) {
+const TAB = "relative flex h-12 items-center gap-2 px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+const tabTone = (active: boolean) => (active ? "text-leaf" : "text-foreground/80 hover:text-leaf")
+
+/** Phones and tablets: the menu button. Wide screens show the row of functions (SectionBar). */
+export function MenuButton(props: TopNavProps) {
+  return <MobileMenu {...useSections(props)} />
+}
+
+/** Every function of the app in one row below the brand; the content scrolls below. */
+export function SectionBar(props: TopNavProps) {
   const t = useT()
   const { sections, activeHref } = useSections(props)
 
   return (
-    <>
-      <MobileMenu sections={sections} activeHref={activeHref} />
-      <Link href={routes.dashboard} className="flex shrink-0 items-center gap-2" aria-label={siteConfig.name}>
-        <BrandMark />
-        <span className="font-heading hidden text-base font-semibold sm:inline lg:hidden 2xl:inline">{siteConfig.name}</span>
-      </Link>
-      <nav aria-label={t("Main")} className="hidden min-w-0 flex-1 lg:block">
-        <ul className="flex items-center gap-0.5">
-          {sections.map((section) => {
-            const active = section.items.some((item) => item.href === activeHref)
-            return (
-              <li key={section.label}>
-                {/* modal={false}: the page keeps scrolling while a menu is open. */}
+    <nav aria-label={t("Main")} className="hidden min-w-0 lg:block">
+      <ul className="-ml-3 flex items-center">
+        {sections.map((section) => {
+          const active = section.items.some((item) => item.href === activeHref)
+          const underline = active && <span aria-hidden className="bg-leaf absolute inset-x-3 bottom-0 h-0.5 rounded-full" />
+          const only = section.items.length === 1 ? section.items[0] : null
+          return (
+            <li key={section.label}>
+              {only ? (
+                <Link href={only.href} aria-current={active ? "page" : undefined} className={cn(TAB, tabTone(active))}>
+                  <section.icon className="size-4.5" aria-hidden />
+                  {t(section.label)}
+                  {underline}
+                </Link>
+              ) : (
+                // modal={false}: the page keeps scrolling while a menu is open.
                 <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn("gap-1 px-2.5 text-sm font-medium xl:px-3", active && "bg-accent text-accent-foreground")}
-                    >
-                      {t(section.label)}
-                      <ChevronDownIcon className="size-3.5 opacity-60" aria-hidden />
-                    </Button>
+                  <DropdownMenuTrigger className={cn(TAB, tabTone(active), "group cursor-pointer")}>
+                    <section.icon className="size-4.5" aria-hidden />
+                    {t(section.label)}
+                    <ChevronDownIcon className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+                    {underline}
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className={cn("p-1.5", section.items.length > 7 ? "grid w-[28rem] grid-cols-2 gap-0.5" : "w-60")}>
                     {section.items.map((item) => (
-                      <DropdownMenuItem key={item.href} asChild className={cn("py-2", item.href === activeHref && "text-primary font-semibold")}>
+                      <DropdownMenuItem key={item.href} asChild className={cn("py-2", item.href === activeHref && "text-leaf font-semibold")}>
                         <Link href={item.href} aria-current={item.href === activeHref ? "page" : undefined}>
                           <item.icon aria-hidden />
                           {t(item.title)}
@@ -69,12 +74,12 @@ export function TopNav(props: TopNavProps) {
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-    </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }
 
@@ -105,10 +110,10 @@ function MobileMenu({ sections, activeHref }: { sections: NavSection[]; activeHr
                       aria-current={item.href === activeHref ? "page" : undefined}
                       className={cn(
                         "flex h-full min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium",
-                        item.href === activeHref ? "border-primary/40 bg-accent text-accent-foreground" : "hover:bg-muted"
+                        item.href === activeHref ? "border-leaf/40 bg-leaf/10 text-leaf" : "hover:bg-muted"
                       )}
                     >
-                      <item.icon className="text-primary size-4 shrink-0" aria-hidden />
+                      <item.icon className="text-leaf size-4 shrink-0" aria-hidden />
                       {t(item.title)}
                     </Link>
                   </li>

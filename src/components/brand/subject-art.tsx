@@ -27,8 +27,31 @@ export const SUBJECT_ICON_LABELS: Record<SubjectIcon, string> = {
   palette: "Art",
 }
 
+/** One colour per subject, as on the mascot's books: used for its icon, title, outline and progress bar. */
+export const SUBJECT_TONES: Record<SubjectIcon, { text: string; soft: string; solid: string; border: string }> = {
+  calculator: { text: "text-[#a85508] dark:text-[#efb06b]", soft: "bg-[#fcefd9] dark:bg-[#3a2811]", solid: "bg-[#b85a08]", border: "border-[#e9c58f] dark:border-[#6b4a1f]" },
+  atom: { text: "text-[#1f5f8f] dark:text-[#8cc3ea]", soft: "bg-[#e3eff8] dark:bg-[#152c3d]", solid: "bg-[#25699c]", border: "border-[#a9cbe3] dark:border-[#2b526e]" },
+  flask: { text: "text-[#1f6e3d] dark:text-[#84cf9f]", soft: "bg-[#e2f2e6] dark:bg-[#15301f]", solid: "bg-[#26824a]", border: "border-[#a7d3b4] dark:border-[#2c5a3c]" },
+  languages: { text: "text-[#5f429f] dark:text-[#c0a9f0]", soft: "bg-[#eee8f9] dark:bg-[#2a2140]", solid: "bg-[#6b4bb0]", border: "border-[#c9b9e8] dark:border-[#4c3d73]" },
+  music: { text: "text-[#a03660] dark:text-[#eda3c0]", soft: "bg-[#fae7ee] dark:bg-[#3b1c29]", solid: "bg-[#ae3f6c]", border: "border-[#e6b5c8] dark:border-[#6b3349]" },
+  palette: { text: "text-[#a8452b] dark:text-[#f0a590]", soft: "bg-[#fbe9e3] dark:bg-[#3c2119]", solid: "bg-[#b54f33]", border: "border-[#e8bcae] dark:border-[#6e3c2d]" },
+  globe: { text: "text-[#1c6a70] dark:text-[#83cdd2]", soft: "bg-[#e0f1f2] dark:bg-[#143032]", solid: "bg-[#237b82]", border: "border-[#a3d0d3] dark:border-[#2a575b]" },
+  book: { text: "text-primary", soft: "bg-secondary", solid: "bg-primary", border: "border-border" },
+}
+
 export function subjectIcon(value: string | null | undefined): SubjectIcon {
   return (SUBJECT_ICONS as readonly string[]).includes(value ?? "") ? (value as SubjectIcon) : "book"
+}
+
+/** The subject's icon on a tile in its own colour. */
+export function SubjectBadge({ icon, className }: { icon: string | null | undefined; className?: string }) {
+  const kind = subjectIcon(icon)
+  const Icon = SUBJECT_ICON_COMPONENTS[kind]
+  return (
+    <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg text-white [&>svg]:size-[60%]", SUBJECT_TONES[kind].solid, className)}>
+      <Icon />
+    </span>
+  )
 }
 
 /**
@@ -92,9 +115,9 @@ const ART: Record<SubjectIcon, React.ReactNode> = {
   ),
   flask: (
     <>
-      <rect width="320" height="180" fill="#e8eef7" />
-      <rect y="132" width="320" height="48" fill="#cfd9e8" />
-      <g stroke="#1e2a44" strokeWidth="3" fill="none">
+      <rect width="320" height="180" fill="#eaf4ea" />
+      <rect y="132" width="320" height="48" fill="#cfe5d1" />
+      <g stroke="#1f6e3d" strokeWidth="3" fill="none">
         <path d="M92 40 v40 l-30 54 h84 l-30 -54 v-40 z" />
         <path d="M160 30 v70 a24 24 0 1 0 22 0 v-70 z" />
         <path d="M228 50 v84 h28 v-84" />
@@ -108,8 +131,8 @@ const ART: Record<SubjectIcon, React.ReactNode> = {
     <>
       <rect width="320" height="180" fill="#f5e6d3" />
       <circle cx="250" cy="40" r="70" fill="#d4a574" opacity="0.45" />
-      <rect x="36" y="44" width="130" height="62" rx="14" fill="#1e2a44" />
-      <path d="M62 106 l-6 22 22 -22 z" fill="#1e2a44" />
+      <rect x="36" y="44" width="130" height="62" rx="14" fill="#5f429f" />
+      <path d="M62 106 l-6 22 22 -22 z" fill="#5f429f" />
       <text x="101" y="84" textAnchor="middle" fill="#f5e6d3" fontFamily="Georgia, serif" fontSize="28">Hello!</text>
       <rect x="170" y="92" width="120" height="54" rx="14" fill="#7b3f00" />
       <path d="M262 146 l8 20 -24 -20 z" fill="#7b3f00" />

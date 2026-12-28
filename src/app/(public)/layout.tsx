@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { MascotHelp } from "@/components/brand/mascot-help"
+import { routes } from "@/config/routes"
 import { PublicFooter } from "@/features/site/components/public-footer"
 import { PublicHeader } from "@/features/site/components/public-header"
 import { getSiteSettings } from "@/features/site/server/site-service"
@@ -24,6 +26,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <PublicHeader signedIn={Boolean(user)} />
       <main className="flex-1">{children}</main>
       <PublicFooter settings={settings} />
+      <MascotHelp href={routes.faq} className="bottom-4 md:bottom-6" />
     </div>
   )
 }

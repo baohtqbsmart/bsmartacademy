@@ -30,7 +30,7 @@ export default async function EnrolPage({ searchParams }: PageProps<"/enrol">) {
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
       <Reveal className="grid content-start gap-5">
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t("Register for a course")}</h1>
+        <h1 className="text-primary text-4xl font-semibold sm:text-5xl">{t("Register for a course")}</h1>
         <p className="text-muted-foreground text-lg">{t("Leave your details and BSmart Academy will help you choose a suitable class.")}</p>
         <ul className="grid gap-3">
           {STEPS.map((step) => (

@@ -36,7 +36,7 @@ export default async function ResourcesPage({ searchParams }: PageProps<"/resour
     <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-6 pb-20 sm:px-6">
       <Reveal className="grid max-w-3xl gap-3">
         <p className="text-primary text-sm font-semibold tracking-[0.2em] uppercase">{t("Resources")}</p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t("Learn something today")}</h1>
+        <h1 className="text-primary text-4xl font-semibold sm:text-5xl">{t("Learn something today")}</h1>
         <p className="text-muted-foreground text-lg">
           {t("Try sample lessons, open free materials and read tips from our teachers. Sign in to do exercises, save your progress and open premium content.")}
         </p>

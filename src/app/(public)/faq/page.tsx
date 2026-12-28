@@ -23,7 +23,7 @@ export default async function FaqPage() {
   return (
     <div className="mx-auto grid max-w-3xl gap-8 px-4 pt-10 pb-20 sm:px-6">
       <div className="grid gap-3 text-center">
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t("Frequently asked questions")}</h1>
+        <h1 className="text-primary text-4xl font-semibold sm:text-5xl">{t("Frequently asked questions")}</h1>
         <p className="text-muted-foreground text-lg">{t("Answers for students and parents of BSmart Academy.")}</p>
       </div>
       <FaqList faqs={faqs} />

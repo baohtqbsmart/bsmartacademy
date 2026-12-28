@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config"
 export function Providers({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
     <LocaleProvider locale={locale}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
         {/* Animations follow the visitor's "reduce motion" setting. */}
         <MotionConfig reducedMotion="user">
           <TooltipProvider>

@@ -13,6 +13,7 @@ import part12 from "./vi/12"
 import part13 from "./vi/13"
 import part14 from "./vi/14"
 import part15 from "./vi/15"
+import brand from "./vi/brand"
 import centre from "./vi/centre"
 import extra from "./vi/extra"
 
@@ -39,4 +40,5 @@ export const vi: Readonly<Record<string, string>> = {
   ...part15,
   ...extra,
   ...centre,
+  ...brand,
 }

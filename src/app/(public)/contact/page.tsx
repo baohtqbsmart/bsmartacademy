@@ -32,7 +32,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
     <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-10 pb-20 sm:px-6">
       <Reveal className="grid gap-3 text-center">
         <p className="text-primary text-sm font-semibold tracking-[0.2em] uppercase">{t("Contact")}</p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t("We are happy to help")}</h1>
+        <h1 className="text-primary text-4xl font-semibold sm:text-5xl">{t("We are happy to help")}</h1>
         <p className="text-muted-foreground text-lg">{t("Ask about courses, levels, timetables or enrolment.")}</p>
         {course && (
           <p className="bg-brand-cream text-primary mx-auto rounded-full px-4 py-1.5 text-sm font-medium dark:bg-[#2a2018]">

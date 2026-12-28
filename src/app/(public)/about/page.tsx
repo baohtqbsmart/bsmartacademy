@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()
   return {
     title: t("About us"),
-    description: t("We do more than teach English: we equip you with the skills to step confidently into the world."),
+    description: t("We teach more than the lesson: we equip you with the skills to step confidently into the world."),
     alternates: { canonical: routes.about },
   }
 }
@@ -35,9 +35,9 @@ export default async function AboutPage() {
       <section className="mx-auto grid max-w-4xl gap-5 px-4 pt-10 text-center sm:px-6">
         <Reveal className="grid gap-5">
           <p className="text-primary text-sm font-semibold tracking-[0.2em] uppercase">{t("About us")}</p>
-          <h1 className="text-4xl leading-tight font-semibold sm:text-5xl">{t("A modern online academy, built around each learner")}</h1>
+          <h1 className="text-primary text-4xl leading-tight font-semibold sm:text-5xl">{t("A modern online academy, built around each learner")}</h1>
           <p className="text-muted-foreground text-lg leading-relaxed">
-            {t("We do more than teach English: we equip you with the skills to step confidently into the world.")}{" "}
+            {t("We teach more than the lesson: we equip you with the skills to step confidently into the world.")}{" "}
             {t("BSmart Academy combines caring teachers with a learning system where lessons, work, feedback and progress live together.")}
           </p>
         </Reveal>

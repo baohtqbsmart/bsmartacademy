@@ -30,20 +30,20 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
     <motion.header
       className={cn(
         "sticky top-0 z-50 w-full transition-[background-color,box-shadow,border-color] duration-300",
-        scrolled ? "bg-background/90 border-b shadow-sm backdrop-blur-md" : "border-b border-transparent bg-transparent"
+        "bg-card/95 border-b backdrop-blur-md", scrolled && "shadow-sm"
       )}
     >
       <div
         className={cn(
-          "mx-auto flex max-w-7xl items-center gap-6 px-4 transition-[height] duration-300 sm:px-6",
-          scrolled ? "h-16" : "h-20"
+          "mx-auto flex max-w-7xl items-center gap-2 xl:gap-6 px-4 transition-[height] duration-300 sm:px-6",
+          scrolled ? "h-16" : "h-18"
         )}
       >
         <Link href={routes.home} aria-label="BSmart Academy" className="shrink-0">
           <BrandLockup markClassName={cn("transition-all duration-300", scrolled ? "size-9" : "size-10")} />
         </Link>
 
-        <nav aria-label={t("Main")} className="hidden flex-1 justify-center lg:flex">
+        <nav aria-label={t("Main")} className="hidden flex-1 justify-center xl:flex">
           <ul className="flex items-center gap-1">
             {PUBLIC_LINKS.map((link) => (
               <li key={link.href}>
@@ -51,13 +51,13 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   className={cn(
-                    "relative rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                    isActive(link.href) ? "text-primary" : "text-foreground/80 hover:text-primary"
+                    "relative rounded-md px-3 py-2 text-sm whitespace-nowrap font-medium transition-colors",
+                    isActive(link.href) ? "text-primary font-semibold" : "text-foreground/80 hover:text-primary"
                   )}
                 >
                   {t(link.title)}
                   {isActive(link.href) && (
-                    <motion.span layoutId="public-nav" className="bg-primary absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full" />
+                    <motion.span layoutId="public-nav" className="bg-amber-cta absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full" />
                   )}
                 </Link>
               </li>
@@ -65,27 +65,32 @@ export function PublicHeader({ signedIn }: { signedIn: boolean }) {
           </ul>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
+        <div className="ml-auto hidden items-center gap-2 xl:flex">
           <LanguageSwitcher className="w-36" />
           {signedIn ? (
-            <Button asChild>
+            <Button asChild variant="leaf" className="rounded-full">
               <Link href={routes.dashboard}>{t("Go to my learning")}</Link>
             </Button>
           ) : (
             <>
-              <Button asChild variant="ghost" className="text-primary">
-                <Link href={routes.login}>{t("Sign in")}</Link>
-              </Button>
-              <Button asChild>
+              <Button asChild variant="outline" className="border-leaf text-leaf hover:bg-leaf/10 hover:text-leaf rounded-full bg-transparent">
                 <Link href={routes.enrol}>{t("Register for a course")}</Link>
+              </Button>
+              <Button asChild variant="leaf" className="rounded-full">
+                <Link href={routes.login}>{t("Sign in")}</Link>
               </Button>
             </>
           )}
         </div>
 
+        {/* Phones and tablets: signing in never needs the menu. */}
+        <Button asChild size="sm" variant="leaf" className="ml-auto rounded-full xl:hidden">
+          <Link href={signedIn ? routes.dashboard : routes.login}>{signedIn ? t("My learning") : t("Sign in")}</Link>
+        </Button>
+
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="ml-auto lg:hidden" aria-label={t("Open menu")}>
+            <Button variant="ghost" size="icon" className="xl:hidden" aria-label={t("Open menu")}>
               <MenuIcon />
             </Button>
           </SheetTrigger>
