@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { Reveal } from "@/components/motion/reveal"
 import { routes } from "@/config/routes"
+import { EmailLinkForwarder } from "@/features/auth/components/email-link-forwarder"
 import { Hero } from "@/features/site/components/hero"
 import { Achievements, CallToAction, SubjectCards, Testimonials, UspStrip, WhySection } from "@/features/site/components/home-sections"
 import { LessonCards } from "@/features/site/components/resource-cards"
@@ -34,6 +35,7 @@ export default async function HomePage() {
 
   return (
     <div className="grid gap-20 pb-20 sm:gap-24">
+      <EmailLinkForwarder />
       <div>
         <Hero imageUrl={publicMediaUrl(settings?.hero_image_path)} />
         <UspStrip />
