@@ -115,6 +115,7 @@ export const routes = {
   supportRequest: "/support/[id]",
   classReviews: "/reviews",
   users: "/admin/users",
+  studentAccounts: "/admin/student-accounts",
   website: "/admin/website",
   audit: "/admin/audit",
   dictionary: "/dictionary",

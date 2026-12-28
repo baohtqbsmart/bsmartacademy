@@ -23,6 +23,7 @@ export default async function ForgotPasswordPage() {
       </CardHeader>
       <CardContent className="grid gap-4">
         <ForgotPasswordForm />
+        <p className="text-muted-foreground text-center text-sm">{t("Students with a login name (not an e-mail): ask the academy for a new password.")}</p>
         <Link
           href={routes.login}
           className="text-muted-foreground text-center text-sm underline-offset-4 hover:underline"

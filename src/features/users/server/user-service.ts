@@ -56,3 +56,32 @@ export async function listPermissionDescriptions(db: DbClient) {
   if (error) throw fromPostgrestError(error)
   return data
 }
+
+/** Current students with their sign-in account, if any. */
+export async function listStudentAccounts(db: DbClient) {
+  const { data, error } = await db
+    .from("students")
+    .select(
+      "id, student_code, full_name, account:profiles(email, is_active, must_change_password), enrollments(status, class:classes(code))"
+    )
+    .eq("status", "active")
+    .is("deleted_at", null)
+    .order("student_code")
+  if (error) throw fromPostgrestError(error)
+  return data.map(({ id, student_code, full_name, account, enrollments }) => ({
+    id,
+    code: student_code,
+    name: full_name,
+    classes: enrollments.flatMap((e) => (e.status === "active" && e.class ? [e.class.code] : [])).sort().join(", "),
+    login: account?.email ?? null,
+    status: !account ? ("none" as const) : !account.is_active ? ("inactive" as const) : account.must_change_password ? ("waiting" as const) : ("in_use" as const),
+  }))
+}
+
+export type StudentAccount = Awaited<ReturnType<typeof listStudentAccounts>>[number]
+
+export async function issueStudentPasswords(db: DbClient, studentIds: string[]) {
+  const { data, error } = await db.rpc("issue_student_passwords", { target_students: studentIds })
+  if (error) throw fromPostgrestError(error)
+  return data.map((row) => ({ studentId: row.student_id, login: row.login_name, password: row.initial_password }))
+}

@@ -10,6 +10,7 @@ import {
   CalendarCheckIcon,
   ClipboardListIcon,
   FileCheckIcon,
+  KeyRoundIcon,
   LibraryBigIcon,
   LanguagesIcon,
   BookAIcon,
@@ -153,6 +154,7 @@ export const navigation: NavSection[] = [
     icon: ShieldCheckIcon,
     items: [
       { title: "Users & roles", href: routes.users, icon: ShieldCheckIcon },
+      { title: "Student accounts", href: routes.studentAccounts, icon: KeyRoundIcon },
       { title: "Website", href: routes.website, icon: GlobeIcon },
       { title: "Articles", href: routes.adminArticles, icon: NewspaperIcon },
       { title: "Audit log", href: routes.audit, icon: ScrollTextIcon },

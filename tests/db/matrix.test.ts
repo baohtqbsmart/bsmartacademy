@@ -374,6 +374,7 @@ describe("direct URL access per role", () => {
     routes.subjects,
     routes.subjectDetail,
     routes.users,
+    routes.studentAccounts,
     routes.website,
     routes.adminArticles,
     routes.adminArticleNew,

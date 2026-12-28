@@ -206,3 +206,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Toasts never belong on paper. */
+@media print {
+  [data-sonner-toaster] {
+    display: none;
+  }
+}

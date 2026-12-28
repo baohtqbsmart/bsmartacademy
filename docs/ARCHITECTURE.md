@@ -1096,3 +1096,14 @@ read no table except `site_settings`), `src/config/routes.test.ts` (public route
   the month's pay cannot exceed what is left. Voiding the expense voids the voucher.
 
 **Tests:** `tests/db/teacher-pay.test.ts`, `src/features/finance/teacher-pay.test.ts`.
+
+## 39. Student accounts
+
+`/admin/student-accounts` (`users.manage`; issuing also needs `students.write`) lists current
+students with their login. `issue_student_passwords(students)` creates missing accounts (login
+name from the name, e.g. `tramntt@bsmart`, not a deliverable address) or resets an existing
+student account and ends its sessions. Passwords are random, returned once, stored only as a
+bcrypt hash and never logged; `must_change_password` makes the student choose their own at first
+sign-in. The function writes `auth.users` directly so that the app needs no service-role key.
+
+**Tests:** `tests/db/student-accounts.test.ts`.

@@ -2,8 +2,8 @@
 
 import { refresh } from "next/cache"
 
-import { setUserActiveSchema, setUserRoleSchema, userPermissionSchema } from "@/features/users/schemas"
-import { setUserActive, setUserPermission, setUserRole } from "@/features/users/server/user-service"
+import { issueStudentPasswordsSchema, setUserActiveSchema, setUserRoleSchema, userPermissionSchema } from "@/features/users/schemas"
+import { issueStudentPasswords, setUserActive, setUserPermission, setUserRole } from "@/features/users/server/user-service"
 import { runAction } from "@/lib/action"
 import { requirePermission } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -29,5 +29,16 @@ export async function setUserPermissionAction(input: unknown) {
     await requirePermission("users.manage")
     await setUserPermission(await createClient(), userId, permission, granted)
     refresh()
+  })
+}
+
+/** Returns the new passwords once; they are never stored in clear. */
+export async function issueStudentPasswordsAction(input: unknown) {
+  return runAction(issueStudentPasswordsSchema, input, async ({ studentIds }) => {
+    await requirePermission("users.manage")
+    await requirePermission("students.write")
+    const issued = await issueStudentPasswords(await createClient(), studentIds)
+    refresh()
+    return issued
   })
 }

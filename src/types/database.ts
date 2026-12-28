@@ -3648,6 +3648,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      issue_student_passwords: {
+        Args: { target_students: string[] }
+        Returns: {
+          initial_password: string
+          login_name: string
+          student_id: string
+        }[]
+      }
       link_person_account: {
         Args: {
           account_email: string

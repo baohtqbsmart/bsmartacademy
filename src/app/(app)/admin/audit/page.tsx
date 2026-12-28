@@ -27,6 +27,8 @@ const GROUP_LABELS: Record<AuditGroup, string> = {
 }
 const ACTION_LABELS: Record<string, string> = {
   "user.role_changed": "Role changed",
+  "user.account_created": "Account created",
+  "user.password_reset": "New password issued",
   "user.activated": "Account activated",
   "user.deactivated": "Account deactivated",
   "permission.granted": "Permission granted",

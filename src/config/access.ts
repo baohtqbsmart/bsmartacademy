@@ -152,6 +152,7 @@ export const routeAccess = {
   [routes.registrations]: { permission: "students.write" },
   [routes.classReviews]: { permission: "reviews.read" },
   [routes.users]: { permission: "users.read" },
+  [routes.studentAccounts]: { permission: "users.manage" },
 } as const satisfies Record<string, AccessRule>
 
 export type ProtectedRoute = keyof typeof routeAccess
