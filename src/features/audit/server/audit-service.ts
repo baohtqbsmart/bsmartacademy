@@ -5,7 +5,7 @@ import type { DbClient } from "@/lib/supabase/types"
 
 /** Groups of audited actions (the action names come from the audit triggers). */
 export const AUDIT_GROUPS = {
-  accounts: ["user.role_changed", "user.activated", "user.deactivated", "user.account_created", "user.password_reset", "permission.granted", "permission.revoked"],
+  accounts: ["user.role_changed", "user.activated", "user.deactivated", "user.account_created", "user.password_reset", "permission.granted", "permission.revoked", "backup.downloaded", "backup.exported"],
   finance: ["payment.recorded", "payment.voided", "invoice.voided"],
   content: ["content.visibility_changed", "article.published", "article.deleted", "website.settings_changed"],
   records: ["student.archived", "student.restored", "teacher.archived", "teacher.restored", "class.archived", "class.restored"],

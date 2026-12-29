@@ -431,3 +431,46 @@ describe("invoices and cancellation", () => {
     ])
   })
 })
+
+describe("tuition paid outside the website", () => {
+  const student = (tx: Session, code: string) => tx.query<{ id: string }>("select id from public.students where student_code = $1", [code]).then((r) => r.rows[0].id)
+  const open = async (tx: Session, code: string) =>
+    (await tx.query<{ id: string; remaining: string }>("select id, remaining from public.invoice_balances where student_code = $1 and remaining > 0 order by due_date, invoice_number", [code])).rows
+  const record = async (tx: Session, code: string, amount: number, invoices: string[], charge: string | null = null, date = "2026-09-01") =>
+    (
+      await tx.query<{ made: string[] }>("select public.record_outside_payment($1, $2, $3, 'cash', $4, $5) as made", [
+        await student(tx, code), amount, date, `{${invoices.join(",")}}`, charge,
+      ])
+    ).rows[0].made
+
+  it("settles the oldest invoice first, with one receipt per invoice", async () => {
+    const result = await as(db, ids.admin, async (tx) => {
+      const [first, second] = await open(tx, "HS003")
+      const made = await record(tx, "HS003", Number(first.remaining) + 1000, [second.id, first.id])
+      const left = await open(tx, "HS003")
+      return { receipts: made.length, firstOpen: left.some((i) => i.id === first.id), secondLeft: Number(second.remaining) - Number(left.find((i) => i.id === second.id)!.remaining) }
+    })
+    expect(result).toEqual({ receipts: 2, firstOpen: false, secondLeft: 1000 })
+  })
+
+  it("makes and settles an invoice when there is none", async () => {
+    const row = await as(db, ids.admin, async (tx) => {
+      const [payment] = await record(tx, "HS004", 500000, [], "Học phí tháng 9")
+      return (await tx.query<Record<string, string>>(
+        "select b.description, b.payment_status, b.remaining, p.recorded_by_name <> '' as signed from public.payments p join public.invoice_balances b on b.id = p.invoice_id where p.id = $1", [payment]
+      )).rows[0]
+    })
+    expect(row).toEqual({ description: "Học phí tháng 9", payment_status: "paid", remaining: "0", signed: true })
+  })
+
+  it("refuses too much money, another student's invoice, a future date and an empty purpose", async () => {
+    await expect(as(db, ids.admin, async (tx) => record(tx, "HS003", 999_000_000, [(await open(tx, "HS003"))[0].id]))).rejects.toThrow(/more than what is left/)
+    await expect(as(db, ids.admin, async (tx) => record(tx, "HS004", 1000, [(await open(tx, "HS003"))[0].id]))).rejects.toThrow(/have changed/)
+    await expect(as(db, ids.admin, (tx) => record(tx, "HS004", 1000, [], "x", "2999-01-01"))).rejects.toThrow(/future/)
+    await expect(as(db, ids.admin, (tx) => record(tx, "HS004", 1000, [], " "))).rejects.toThrow(/what the payment is for/)
+  })
+
+  it.each(["hung", "lan", "huy"] as const)("%s cannot record it", async (who) => {
+    await expect(as(db, ids[who], (tx) => tx.query("select public.record_outside_payment($1, 1000, '2026-09-01', 'cash', '{}', 'x')", [ids.admin]))).rejects.toThrow(/permission to record payments/)
+  })
+})

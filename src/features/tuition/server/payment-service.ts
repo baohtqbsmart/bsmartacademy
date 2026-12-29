@@ -1,5 +1,8 @@
 import "server-only"
 
+import type { z } from "zod"
+
+import type { outsidePaymentSchema } from "@/features/tuition/schemas"
 import { fromPostgrestError } from "@/lib/errors"
 import type { DbClient } from "@/lib/supabase/types"
 import type { Enums } from "@/types/database"
@@ -47,6 +50,22 @@ export async function getPayment(db: DbClient, paymentId: string) {
   const { data, error } = await db.from("payments").select(COLUMNS).eq("id", paymentId).maybeSingle()
   if (error) throw fromPostgrestError(error)
   return data ? toNumbers(data) : null
+}
+
+/** Records money received outside the website; returns the new receipts, one per invoice. */
+export async function recordOutsidePayment(db: DbClient, input: z.output<typeof outsidePaymentSchema>) {
+  const { data, error } = await db.rpc("record_outside_payment", {
+    target_student_id: input.studentId,
+    paid_amount: input.amount,
+    payment_date: input.paidOn,
+    payment_method: input.method,
+    invoice_ids: input.invoiceIds,
+    charge_description: input.chargeDescription,
+    reference: input.reference,
+    payment_notes: input.notes,
+  })
+  if (error) throw fromPostgrestError(error)
+  return data
 }
 
 export async function voidPayment(db: DbClient, paymentId: string, reason: string) {

@@ -11,6 +11,7 @@ import {
   discountRuleSchema,
   extensionSchema,
   invoiceSchema,
+  outsidePaymentSchema,
   planIdSchema,
   planSchema,
   recordPaymentSchema,
@@ -29,7 +30,7 @@ import {
   saveTuitionSettings,
 } from "@/features/tuition/server/followup-service"
 import { createInvoice, voidInvoice } from "@/features/tuition/server/invoice-service"
-import { voidPayment } from "@/features/tuition/server/payment-service"
+import { recordOutsidePayment, voidPayment } from "@/features/tuition/server/payment-service"
 import {
   assignTuition,
   cancelTuition,
@@ -117,6 +118,16 @@ export async function recordPaymentAction(input: unknown) {
     const paymentId = await getPaymentProvider("manual").record(await createClient(), data)
     refresh()
     return paymentId
+  })
+}
+
+/** Tuition paid outside the website. The database checks tuition.write too when it has to make the invoice. */
+export async function recordOutsidePaymentAction(input: unknown) {
+  return runAction(outsidePaymentSchema, input, async (data) => {
+    await requirePermission("payments.write")
+    const receipts = await recordOutsidePayment(await createClient(), data)
+    refresh()
+    return receipts.length
   })
 }
 

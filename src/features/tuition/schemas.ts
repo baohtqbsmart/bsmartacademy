@@ -76,6 +76,20 @@ export const recordPaymentSchema = z.object({
   notes: optionalText(1000),
 })
 
+/** Money received outside the website: for open invoices, or for something without an invoice. */
+export const outsidePaymentSchema = z
+  .object({
+    studentId: z.uuid("Choose a student."),
+    invoiceIds: z.array(z.uuid()).max(60),
+    chargeDescription: optionalText(300),
+    amount: moneyField("Amount"),
+    paidOn: isoDate,
+    method: z.enum(PAYMENT_METHOD_VALUES),
+    reference: optionalText(100),
+    notes: optionalText(1000),
+  })
+  .refine((v) => v.invoiceIds.length > 0 || Boolean(v.chargeDescription), { message: "Say what the payment is for.", path: ["chargeDescription"] })
+
 export const voidPaymentSchema = z.object({ paymentId: z.uuid(), reason: reasonSchema })
 
 // ---- Follow-up: transfers, reminders, learning pause ---------------------------

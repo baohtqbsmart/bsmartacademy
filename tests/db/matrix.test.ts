@@ -190,6 +190,7 @@ describe("permission matrix", () => {
           "courses.delete": "all",
           "courses.read": "all",
           "courses.write": "all",
+          "data.backup": "all",
           "designs.read": "all",
           "designs.write": "all",
           "dictionary.read": "all",
@@ -405,7 +406,7 @@ describe("direct URL access per role", () => {
   // Students and parents see their own / their children's tuition and receipts.
   const familyFinance = [routes.tuition, routes.receipt, routes.studentReceipts]
   const expected: Record<RoleCode, string[]> = {
-    super_admin: adminPages,
+    super_admin: [...adminPages, routes.backup],
     admin: adminPages,
     // Teachers: no financial pages at all unless granted individually.
     teacher: [...readForAll, ...takeAttendance, ...teachAssignments, routes.students, routes.parents],

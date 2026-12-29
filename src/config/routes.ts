@@ -117,6 +117,8 @@ export const routes = {
   classReviews: "/reviews",
   users: "/admin/users",
   studentAccounts: "/admin/student-accounts",
+  backup: "/admin/backup",
+  backupDownload: "/admin/backup/download",
   website: "/admin/website",
   audit: "/admin/audit",
   dictionary: "/dictionary",

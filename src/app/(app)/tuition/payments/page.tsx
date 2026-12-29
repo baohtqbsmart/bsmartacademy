@@ -10,6 +10,7 @@ import { SimpleTable } from "@/components/shared/simple-table"
 import { Button } from "@/components/ui/button"
 import { PAYMENT_METHOD_LABELS } from "@/config/labels"
 import { invoicePath, receiptPath, routes, studentReceiptsPath } from "@/config/routes"
+import { OutsidePaymentButton } from "@/features/tuition/components/outside-payment-button"
 import { PaymentStatusBadge } from "@/features/tuition/components/payment-status-badge"
 import { PAYMENT_METHOD_VALUES } from "@/features/tuition/schemas"
 import { listPayments } from "@/features/tuition/server/payment-service"
@@ -46,7 +47,7 @@ function periodStart(period: (typeof PERIODS)[number], today: string) {
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/tuition/payments">) {
   const t = await getT()
-  await requireRouteAccess(routes.payments)
+  const user = await requireRouteAccess(routes.payments)
   const params = await searchParams
   const view = enumParam(params, "view", VIEWS) ?? "students"
   const period = enumParam(params, "period", PERIODS) ?? "all"
@@ -85,12 +86,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/tuition
         description={view === "students" ? t("Students who have paid. Open a student to see and print each receipt.") : t("Payment history. Voided payments stay listed with their reason.")}
         actions={
           <>
-            <Button variant={view === "students" ? "default" : "outline"} asChild>
+            <OutsidePaymentButton user={user} />
+            <Button variant={view === "students" ? "secondary" : "outline"} asChild>
               <Link href={viewHref("students")} aria-current={view === "students" ? "page" : undefined}>
                 <UsersIcon aria-hidden /> {t("By student")}
               </Link>
             </Button>
-            <Button variant={view === "receipts" ? "default" : "outline"} asChild>
+            <Button variant={view === "receipts" ? "secondary" : "outline"} asChild>
               <Link href={viewHref("receipts")} aria-current={view === "receipts" ? "page" : undefined}>
                 <ReceiptIcon aria-hidden /> {t("All receipts")}
               </Link>

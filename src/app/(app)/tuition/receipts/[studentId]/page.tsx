@@ -9,6 +9,7 @@ import { SheetPrintStyle } from "@/components/shared/document-sheet"
 import { EmptyState } from "@/components/shared/empty-state"
 import { routes } from "@/config/routes"
 import { getSiteSettings } from "@/features/site/server/site-service"
+import { OutsidePaymentButton } from "@/features/tuition/components/outside-payment-button"
 import { PrintButton } from "@/features/tuition/components/print-button"
 import { ReceiptSheet } from "@/features/tuition/components/receipt-sheet"
 import { ReceiptTable } from "@/features/tuition/components/receipt-table"
@@ -46,7 +47,12 @@ export default async function StudentReceiptsPage({ params }: PageProps<"/tuitio
         <PageHeader
           title={student ? t("Receipts of {name}", { name: student.full_name }) : t("Tuition receipts")}
           description={t("Every tuition payment received, newest first.")}
-          actions={payments.length > 0 && <PrintButton label="Print all receipts" />}
+          actions={
+            <>
+              <OutsidePaymentButton user={user} studentId={studentId} />
+              {payments.length > 0 && <PrintButton label="Print all receipts" />}
+            </>
+          }
         />
         {payments.length > 0 ? <ReceiptTable payments={payments} /> : <EmptyState icon={ReceiptIcon} title={t("No payments yet")} />}
       </div>

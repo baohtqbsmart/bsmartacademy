@@ -74,6 +74,7 @@ export const PERMISSIONS = [
   "support.manage",
   "reviews.read",
   "reviews.write",
+  "data.backup",
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]

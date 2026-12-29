@@ -9,6 +9,7 @@ import { StatTiles } from "@/components/shared/stat-tiles"
 import { Badge } from "@/components/ui/badge"
 import { routes, studentPath } from "@/config/routes"
 import { ClaimActions, ExtendDialog, RemindButton, TuitionSettingsDialog } from "@/features/tuition/components/debt-actions"
+import { OutsidePaymentButton } from "@/features/tuition/components/outside-payment-button"
 import { CopyButton } from "@/features/tuition/components/pay-dialog"
 import { getTuitionSettings, listClaims, listDebtors, type Debtor } from "@/features/tuition/server/followup-service"
 import { getT } from "@/i18n/server"
@@ -45,7 +46,12 @@ export default async function TuitionDebtsPage() {
             ? t("Lessons pause {months} months after an unpaid due date, and open again as soon as the payment is recorded.", { months: settings.pause_after_months })
             : t("Lessons are not paused automatically.")
         }
-        actions={canWrite && settings && <TuitionSettingsDialog settings={settings} />}
+        actions={
+          <>
+            <OutsidePaymentButton user={user} />
+            {canWrite && settings && <TuitionSettingsDialog settings={settings} />}
+          </>
+        }
       />
       {settings && !settings.bank_account && canWrite && (
         <p className="rounded-xl border border-[#fab219]/50 bg-[#fab219]/12 p-4 text-sm">

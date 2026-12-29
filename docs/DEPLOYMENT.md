@@ -96,9 +96,11 @@ redeploy. CI fails the build if a secret-looking string appears in `.next/static
 
 | Layer | Mechanism | Retention | Restore |
 | ----- | --------- | --------- | ------- |
-| Database (primary) | Supabase daily backups (Pro) | 7 days (Pro) | Dashboard → Database → Backups |
+| Database (built in) | `pg_cron` job `daily-data-backup`: a copy of all data in `private.data_backups` at 02:00 Vietnam time | 7 days | download at `/admin/backup`, then `supabase/restore/restore.sql` |
+| Database (own computer) | A super administrator downloads the file at `/admin/backup`; the dashboard reminds after 30 days. Needed because the copies above are lost with the project | as long as the file is kept | `supabase/restore/restore.sql` into a new project |
+| Database (Pro plan) | Supabase daily backups (Pro) | 7 days (Pro) | Dashboard → Database → Backups |
 | Database (fine-grained) | Point-in-Time Recovery add-on (recommended for production) | as purchased | restore to any second |
-| Database (off-site) | `.github/workflows/backup.yml`: weekly `pg_dump`, **encrypted with age before upload**, to a private S3/R2 bucket | keep 12 weeks (bucket lifecycle rule) | `age -d -i key.txt file.dump.age \| pg_restore --no-owner -d <db-url>` into a new project |
+| Database (off-site, optional; not set up, workflow switched off) | `.github/workflows/backup.yml`: weekly `pg_dump`, **encrypted with age before upload**, to a private S3/R2 bucket | keep 12 weeks (bucket lifecycle rule) | `age -d -i key.txt file.dump.age \| pg_restore --no-owner -d <db-url>` into a new project |
 | Storage files | **not** in database backups. Weekly sync of the `assignment-files`, `avatars`, `student-photos` buckets through Supabase Storage's S3 endpoint (e.g. `rclone sync supabase:assignment-files r2:bsmart-files`) with versioning on the target | 12 weeks | copy back with the same tool |
 | Code and config | Git; migrations and templates are in the repository | — | redeploy |
 

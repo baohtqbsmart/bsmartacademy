@@ -1,4 +1,5 @@
 import {
+  DatabaseBackupIcon,
   AlarmClockIcon,
   BanknoteIcon,
   BookOpenIcon,
@@ -158,6 +159,7 @@ export const navigation: NavSection[] = [
       { title: "Website", href: routes.website, icon: GlobeIcon },
       { title: "Articles", href: routes.adminArticles, icon: NewspaperIcon },
       { title: "Audit log", href: routes.audit, icon: ScrollTextIcon },
+      { title: "Backup", href: routes.backup, icon: DatabaseBackupIcon },
     ],
   },
 ]

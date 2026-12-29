@@ -26,6 +26,8 @@ const GROUP_LABELS: Record<AuditGroup, string> = {
   records: "Students, teachers and classes",
 }
 const ACTION_LABELS: Record<string, string> = {
+  "backup.downloaded": "Backup downloaded",
+  "backup.exported": "Data exported to Excel",
   "user.role_changed": "Role changed",
   "user.account_created": "Account created",
   "user.password_reset": "New password issued",

@@ -1142,3 +1142,24 @@ test engine of `src/features/tests`.
   number of attempts it showed, so a test handed in meanwhile is not lost unseen; it is audited.
 
 **Tests:** `tests/db/exams.test.ts`, `src/features/exams/**/*.test.ts`.
+
+## 41. Tuition paid outside the website
+
+"Enter tuition paid" (receipts, overdue and a student's receipts page; `payments.write`) calls
+`record_outside_payment`. The amount is spread over the chosen open invoices, oldest first, or,
+for something without an invoice (`tuition.write`), an invoice is made and settled together. It
+goes through `record_payment`, so receipts, debts, the learning pause, revenue and tax follow.
+A mistake is corrected by voiding the payment, never by editing it.
+
+**Tests:** `tests/db/tuition.test.ts`.
+
+## 42. Backups
+
+`private.build_data_backup()` turns every `public` table, the login names (never password hashes)
+and the number sequences into one JSON document, so new tables are included by themselves. `pg_cron`
+stores one a day in `private.data_backups` (seven days). `/admin/backup` (`data.backup`, super
+administrators only) downloads a stored copy or the current data, or an Excel overview for reading.
+Each download is audited; the dashboard reminds after 30 days without one. Uploaded files are in
+Storage and not included. Restoring: `supabase/restore/restore.sql`, into an empty project.
+
+**Tests:** `tests/db/backup.test.ts` (including a full restore), `src/features/backup/sheets.test.ts`.

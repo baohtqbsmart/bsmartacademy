@@ -154,6 +154,8 @@ export const routeAccess = {
   [routes.classReviews]: { permission: "reviews.read" },
   [routes.users]: { permission: "users.read" },
   [routes.studentAccounts]: { permission: "users.manage" },
+  // The whole database in one file: super administrators only.
+  [routes.backup]: { permission: "data.backup" },
 } as const satisfies Record<string, AccessRule>
 
 export type ProtectedRoute = keyof typeof routeAccess

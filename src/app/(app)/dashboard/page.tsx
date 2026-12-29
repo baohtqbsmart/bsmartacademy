@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { canAccessRoute } from "@/config/access"
 import { navigationFor } from "@/config/navigation"
 import { routes } from "@/config/routes"
+import { BackupReminder } from "@/features/backup/components/backup-reminder"
 import { MemberHome } from "@/features/dashboard/components/member-home"
 import { StaffHome } from "@/features/dashboard/components/staff-home"
 import { QuickActions, StudentHome } from "@/features/dashboard/components/student-home"
@@ -64,6 +65,8 @@ export default async function DashboardPage() {
           )}
         </MascotBanner>
       )}
+
+      <BackupReminder user={user} />
 
       {!user.fullName && (
         <Card className="border-primary/30 bg-primary/5">

@@ -3989,6 +3989,21 @@ export type Database = {
         }
         Returns: string
       }
+      data_backup_status: { Args: Record<string, never>; Returns: Json }
+      download_data_backup: { Args: { backup_id?: number | null; for_restore?: boolean }; Returns: Json }
+      record_outside_payment: {
+        Args: {
+          target_student_id: string
+          paid_amount: number
+          payment_date: string
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          invoice_ids?: string[]
+          charge_description?: string | null
+          reference?: string | null
+          payment_notes?: string | null
+        }
+        Returns: string[]
+      }
       void_payment: { Args: { target_payment_id: string; reason: string }; Returns: undefined }
       void_invoice: { Args: { target_invoice_id: string; reason: string }; Returns: undefined }
       cancel_tuition: { Args: { target_tuition_id: string; reason: string }; Returns: undefined }
