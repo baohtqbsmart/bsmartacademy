@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { recordAttachmentAction, recordSubmissionFileAction } from "@/features/assignments/actions"
+import { setExamMediaAction } from "@/features/exams/actions"
 import { addFileMaterialAction } from "@/features/online/actions"
 import { setQuestionMediaAction } from "@/features/question-bank/actions"
 import { recordSpokenAnswerAction } from "@/features/tests/actions"
@@ -20,6 +21,7 @@ export type UploadTarget =
   | { kind: "question"; questionId: string }
   | { kind: "spoken"; attemptId: string; questionId: string }
   | { kind: "online"; sessionId: string }
+  | { kind: "exam"; testId: string; target: "section_audio" | "section_image" | "question_image"; targetId: string }
 
 type FileUploaderProps = {
   target: UploadTarget
@@ -27,6 +29,8 @@ type FileUploaderProps = {
   label?: string
   /** Narrower file picker filter (e.g. audio only); the server still decides. */
   accept?: string
+  /** Only the button, without the list of accepted files. */
+  compact?: boolean
 }
 
 /**
@@ -34,7 +38,7 @@ type FileUploaderProps = {
  * to verify the content and record it. The browser only pre-checks
  * (type/size) for quick feedback; the server and database decide.
  */
-export function FileUploader({ target, remaining, label = "Add files", accept = ACCEPT_ATTRIBUTE }: FileUploaderProps) {
+export function FileUploader({ target, remaining, label = "Add files", accept = ACCEPT_ATTRIBUTE, compact }: FileUploaderProps) {
   const t = useT()
   // Storage RLS allows these folders only for the right person.
   const folder = folderOf(target)
@@ -50,6 +54,8 @@ export function FileUploader({ target, remaining, label = "Add files", accept = 
         return recordSpokenAnswerAction({ ...input, attemptId: target.attemptId, questionId: target.questionId })
       case "online":
         return addFileMaterialAction({ ...input, sessionId: target.sessionId })
+      case "exam":
+        return setExamMediaAction({ ...input, testId: target.testId, target: target.target, targetId: target.targetId })
     }
   }
 
@@ -111,9 +117,9 @@ export function FileUploader({ target, remaining, label = "Add files", accept = 
           {progress ?? t(label)}
         </Button>
       </div>
-      <p className="text-muted-foreground text-xs">
+      {!compact && <p className="text-muted-foreground text-xs">
         {t("{describeAcceptedTypes}; up to {value} MB each.", { describeAcceptedTypes: describeAcceptedTypes(), value: UPLOAD_RULES.maxBytes / 1024 / 1024 })}
-      </p>
+      </p>}
     </div>
   )
 }
@@ -130,5 +136,7 @@ function folderOf(target: UploadTarget) {
       return `test-attempts/${target.attemptId}`
     case "online":
       return `online-sessions/${target.sessionId}`
+    case "exam":
+      return `tests/${target.testId}`
   }
 }

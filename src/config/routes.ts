@@ -42,6 +42,7 @@ export const routes = {
   questionEdit: "/question-bank/[id]/edit",
   tests: "/tests",
   testNew: "/tests/new",
+  testImport: "/tests/import",
   testDetail: "/tests/[id]",
   testEdit: "/tests/[id]/edit",
   testTake: "/tests/[id]/take",
@@ -165,6 +166,7 @@ export const questionPath = (id: string) => `/question-bank/${id}`
 export const questionEditPath = (id: string) => `/question-bank/${id}/edit`
 export const testPath = (id: string, view?: string) => (view ? `/tests/${id}?view=${view}` : `/tests/${id}`)
 export const testEditPath = (id: string) => `/tests/${id}/edit`
+export const testExportPath = (id: string) => `/tests/${id}/export`
 export const testTakePath = (id: string) => `/tests/${id}/take`
 export const testAttemptPath = (testId: string, attemptId: string) => `/tests/${testId}/attempts/${attemptId}`
 export const wordEditPath = (id: string) => `/english/vocabulary/words/${id}/edit`

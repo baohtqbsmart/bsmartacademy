@@ -3,7 +3,7 @@
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 
-import { routes, testAttemptPath, testPath, testTakePath } from "@/config/routes"
+import { testAttemptPath, testPath, testTakePath } from "@/config/routes"
 import {
   addQuestionsSchema,
   attemptIdSchema,
@@ -29,7 +29,6 @@ import {
   changeTestStatus,
   closeExpiredAttempts,
   createTest,
-  deleteDraftTest,
   moveTestQuestion,
   removeTestQuestion,
   setTestQuestionPoints,
@@ -65,14 +64,6 @@ export async function changeTestStatusAction(input: unknown) {
     await requirePermission("tests.write")
     await changeTestStatus(await createClient(), data)
     refresh()
-  })
-}
-
-export async function deleteDraftTestAction(input: unknown) {
-  return runAction(testIdSchema, input, async ({ testId }) => {
-    await requirePermission("tests.write")
-    await deleteDraftTest(await createClient(), testId)
-    redirect(routes.tests)
   })
 }
 

@@ -20,6 +20,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { FileUploader } from "@/features/assignments/components/file-uploader"
+import { ExamText } from "@/features/exams/components/exam-text"
+import { SectionView, type SectionData } from "@/features/exams/components/section-view"
 import { saveAnswerAction, submitAttemptAction } from "@/features/tests/actions"
 import {
   asContent,
@@ -40,6 +42,7 @@ export type TakeQuestion = {
   content: Json
   points: number
   mediaUrl: string | null
+  sectionId?: string | null
 }
 
 type TakeTestProps = {
@@ -49,12 +52,13 @@ type TakeTestProps = {
   deadline: string | null
   optionOrders: Json
   questions: TakeQuestion[]
+  sections?: SectionData[]
   initialResponses: Record<string, Json | null>
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error"
 
-export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrders, questions, initialResponses }: TakeTestProps) {
+export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrders, questions, sections = [], initialResponses }: TakeTestProps) {
   const t = useT()
   const [responses, setResponses] = useState<Record<string, Response>>(
     () => Object.fromEntries(Object.entries(initialResponses).map(([id, r]) => [id, (r ?? {}) as Response]))
@@ -73,7 +77,11 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
       setSaveState((s) => ({ ...s, [questionId]: "saving" }))
       const result = await saveAnswerAction({ attemptId, questionId, response })
       setSaveState((s) => ({ ...s, [questionId]: result.ok ? "saved" : "error" }))
-      if (!result.ok) setError(result.error.message)
+      if (!result.ok) {
+        // Kept for another try, unless a newer answer is already waiting.
+        pending.current[questionId] ??= response
+        setError(result.error.message)
+      }
       return result.ok
     },
     [attemptId]
@@ -86,13 +94,16 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
     timers.current[questionId] = setTimeout(() => void persist(questionId), 700)
   }
 
-  const handIn = useCallback(() => {
+  const handIn = useCallback((timeIsUp: boolean) => {
     setError(null)
     startSubmit(async () => {
+      let saved = true
       for (const id of Object.keys(pending.current)) {
         clearTimeout(timers.current[id])
-        await persist(id)
+        saved = (await persist(id)) && saved
       }
+      // Never hand in without the student's answers while there is time to try again.
+      if (!saved && !timeIsUp) return
       const result = await submitAttemptAction({ attemptId, testId })
       if (result && !result.ok) setError(result.error.message)
     })
@@ -104,10 +115,11 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
   useEffect(() => {
     if (timeLeft !== null && timeLeft <= 0 && !handedIn.current) {
       handedIn.current = true
-      handIn()
+      handIn(true)
     }
   }, [timeLeft, handIn])
 
+  const sectionById = new Map(sections.map((s) => [s.id, s]))
   const answered = questions.filter((q) => isAnswered(responses[q.id])).length
 
   return (
@@ -139,13 +151,22 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
       </nav>
 
       <ol className="grid gap-3">
-        {questions.map((q, index) => (
-          <li key={q.id} id={`question-${index + 1}`} className="scroll-mt-20">
+        {questions.map((q, index) => {
+          // A part's text and recording stand above its first question.
+          const section = q.sectionId && q.sectionId !== questions[index - 1]?.sectionId ? sectionById.get(q.sectionId) : undefined
+          const own = q.sectionId ? sectionById.get(q.sectionId) : undefined
+          const printed = asContent(q.content).number
+          return (
+          <li key={q.id} id={`question-${index + 1}`} className="grid scroll-mt-20 gap-3">
+            {section && (section.title || section.instructions || section.passage || section.audioUrl || section.imageUrl) && <SectionView section={section} />}
             <Card className="gap-0 py-4">
               <CardContent className="grid gap-3 px-4">
                 <div className="flex items-start justify-between gap-2">
                   <span id={`label-${q.id}`} className="font-medium">
                     {t("Question {value}", { value: index + 1 })}
+                    {own?.passage && printed !== undefined && printed !== index + 1 && (
+                      <span className="text-muted-foreground font-normal"> {t("(number {number} in the text)", { number: printed })}</span>
+                    )}
                   </span>
                   <span className="text-muted-foreground flex items-center gap-2 text-xs tabular-nums">
                     <SaveIndicator state={saveState[q.id]} />
@@ -153,7 +174,8 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
                   </span>
                 </div>
                 <QuestionInput
-                  question={q}
+                  // The part's instructions already say it.
+                  question={own?.instructions?.includes(q.prompt) ? { ...q, prompt: "" } : q}
                   order={optionOrder(optionOrders, q.id, (asContent(q.content).options ?? asContent(q.content).right ?? []).length)}
                   response={responses[q.id] ?? {}}
                   onChange={(r) => update(q.id, r)}
@@ -163,7 +185,8 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
               </CardContent>
             </Card>
           </li>
-        ))}
+          )
+        })}
       </ol>
 
       <FormAlert message={error} />
@@ -183,7 +206,7 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("Keep working")}</AlertDialogCancel>
-              <AlertDialogAction onClick={handIn}>{t("Submit")}</AlertDialogAction>
+              <AlertDialogAction onClick={() => handIn(false)}>{t("Submit")}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -222,9 +245,11 @@ export function QuestionInput({
   const content = asContent(question.content)
   const type = question.question_type
   const labelledBy = `label-${question.id}`
-  const text = (
-    <p className="whitespace-pre-wrap">{question.prompt}</p>
-  )
+  const text = question.prompt ? (
+    <p className="whitespace-pre-wrap">
+      <ExamText>{question.prompt}</ExamText>
+    </p>
+  ) : null
 
   const media = question.mediaUrl ? (
     type === "listening" ? (
@@ -261,7 +286,9 @@ export function QuestionInput({
                   )
                 }
               />
-              {options[i]}
+              <span>
+                <ExamText>{options[i]}</ExamText>
+              </span>
             </label>
           ))}
         </div>
@@ -271,9 +298,43 @@ export function QuestionInput({
 
   switch (type) {
     case "true_false":
+      if (content.statements) {
+        const statements = content.statements
+        const values = statements.map((_, i) => response.values?.[i] ?? null)
+        return (
+          <>
+            {text}
+            {media}
+            <ul className="grid gap-2">
+              {statements.map((statement, i) => (
+                <li key={i} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border px-3 py-2 text-sm">
+                  <span id={`${labelledBy}-${i}`} className="min-w-0 flex-1 basis-60 whitespace-pre-wrap">
+                    {String.fromCharCode(97 + i)}) <ExamText>{statement}</ExamText>
+                  </span>
+                  <span role="radiogroup" aria-labelledby={`${labelledBy}-${i}`} className="flex gap-4">
+                    {[true, false].map((value) => (
+                      <label key={String(value)} className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`q-${question.id}-${i}`}
+                          className="accent-primary size-4"
+                          checked={values[i] === value}
+                          onChange={() => onChange({ values: values.map((v, j) => (j === i ? value : v)) })}
+                        />
+                        {value ? t("True") : t("False")}
+                      </label>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
       return (
         <>
           {text}
+          {media}
           <div role="radiogroup" aria-labelledby={labelledBy} className="flex gap-4">
             {[true, false].map((value) => (
               <label key={String(value)} className="flex items-center gap-2 text-sm">
@@ -317,10 +378,12 @@ export function QuestionInput({
       const parts = splitBlanks(question.prompt)
       const blanks = response.blanks ?? parts.slice(1).map(() => "")
       return (
+        <>
+        {media}
         <p className="leading-9">
           {parts.map((part, i) => (
             <span key={i} className="whitespace-pre-wrap">
-              {part}
+              <ExamText>{part}</ExamText>
               {i < parts.length - 1 && (
                 <Input
                   className="mx-1 inline-block h-8 w-36 align-baseline"
@@ -333,6 +396,7 @@ export function QuestionInput({
             </span>
           ))}
         </p>
+        </>
       )
     }
     case "speaking":
@@ -354,6 +418,7 @@ export function QuestionInput({
       return (
         <>
           {text}
+          {media}
           <Textarea aria-labelledby={labelledBy} rows={8} maxLength={10000} value={response.text ?? ""} onChange={(e) => onChange({ text: e.target.value })} />
           <p className="text-muted-foreground text-xs tabular-nums">
             {t("{words} words", { words })}
@@ -369,7 +434,7 @@ export function QuestionInput({
         <>
           {text}
           {media}
-          {content.source_text && <p className="bg-muted/50 rounded-md px-3 py-2 italic">{content.source_text}</p>}
+          {content.source_text && <p className="bg-muted/50 rounded-md px-3 py-2 italic"><ExamText>{content.source_text}</ExamText></p>}
           {type === "listening" ? (
             <Textarea aria-labelledby={labelledBy} rows={3} maxLength={10000} value={response.text ?? ""} onChange={(e) => onChange({ text: e.target.value })} />
           ) : (

@@ -66,6 +66,7 @@ export const routeAccess = {
   [routes.testDetail]: { permission: "tests.read" },
   [routes.testAttempt]: { permission: "tests.read" },
   [routes.testNew]: { permission: "tests.write" },
+  [routes.testImport]: { permission: "tests.write" },
   [routes.testEdit]: { permission: "tests.write" },
   [routes.testTake]: { permission: "test_attempts.write" },
   // English learning: the library is open to every signed-in role; results

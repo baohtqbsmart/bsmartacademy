@@ -1110,3 +1110,35 @@ bcrypt hash and never logged; `must_change_password` makes the student choose th
 sign-in. The function writes `auth.users` directly so that the app needs no service-role key.
 
 **Tests:** `tests/db/student-accounts.test.ts`.
+
+## 40. Exercises from a Word or PDF file
+
+`src/features/exams` turns a file into a test and adds schemes, areas and AI marking to the
+test engine of `src/features/tests`.
+
+- **Import** (`/tests/import`, `tests.write`): the file is read in the teacher's browser
+  (`docx.ts`, `pdf.ts`) and never uploaded. `parse.ts` finds parts, questions, options, the
+  answer key and the area each question tests; it only follows the file and never guesses an
+  answer, so a missing one is shown in yellow and blocks saving. `create_exam` writes the draft
+  in one transaction; recordings and pictures are then uploaded to
+  `assignment-files/tests/<test>/`. A PDF loses underlining and pictures; a scanned one is refused.
+- **Parts**: `test_sections` hold instructions, a passage, a recording and a picture. Questions of
+  a part stay together when a test is shuffled.
+- **Scheme** (`tests.scheme`, chosen by the teacher): `moet` gives 0.25 per choice question,
+  0.1 / 0.25 / 0.5 / 1 for one to four right statements in a true/false group and 0.5 (Maths) or
+  0.25 for short answers (Decision 764/QĐ-BGDĐT, 2024); `cambridge` gives one mark each. Points
+  stay editable and the total is scaled to the test's score.
+- **Writing** (`writing.ts`): paraphrased criteria of the published scales: Cambridge English
+  (A2 to C2, bands 0 to 5) and the Ministry's level 3 to 5 writing criteria (0 to 10).
+- **AI marking**: runs when the student opens the result page. The model gives a band per
+  criterion; the database computes the score. Students can call the RPCs themselves, so
+  `finish_writing_grade` needs a token derived from `AI_API_KEY` whose hash a super administrator
+  registers ("Switch on", again after the key changes). Three tries per essay, 30 essays a day per
+  student. No name is sent. Without a key essays wait for the teacher, who can change every mark.
+- **Areas** (`attempt_areas`): marks per area. Weak below 50%, doing well from 75%: this website's
+  own bands, not part of either scheme.
+- **Results file** (`/tests/[id]/export`): Excel with results, questions, answers and writing.
+- **Deleting**: `delete_test` removes a test for good, with its attempts. The caller sends the
+  number of attempts it showed, so a test handed in meanwhile is not lost unseen; it is audited.
+
+**Tests:** `tests/db/exams.test.ts`, `src/features/exams/**/*.test.ts`.

@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { routes, testPath } from "@/config/routes"
+import { listSections } from "@/features/exams/server/exam-service"
 import { TakeTest } from "@/features/tests/components/take-test"
 import { getAttempt, getResponses } from "@/features/tests/server/attempt-service"
 import { getTest, listAttempts, listTestQuestions } from "@/features/tests/server/test-service"
@@ -30,13 +31,18 @@ export default async function TakeTestPage({ params }: PageProps<"/tests/[id]/ta
   const open = (await listAttempts(db, test.id)).find((a) => a.status === "in_progress")
   if (!open) redirect(testPath(test.id))
 
-  const [attempt, questions, responses] = await Promise.all([getAttempt(db, open.id), listTestQuestions(db, test.id), getResponses(db, open.id)])
+  const [attempt, questions, sections, responses] = await Promise.all([
+    getAttempt(db, open.id),
+    listTestQuestions(db, test.id),
+    listSections(db, test.id),
+    getResponses(db, open.id),
+  ])
   if (!attempt) redirect(testPath(test.id))
   const byId = new Map(questions.map((q) => [q.id, q]))
   // The attempt's own (possibly shuffled) order.
   const ordered = attempt.question_order.flatMap((qid) => {
     const q = byId.get(qid)
-    return q ? [{ id: q.id, question_type: q.question_type, prompt: q.prompt, content: q.content, points: Number(q.points), mediaUrl: q.mediaUrl }] : []
+    return q ? [{ id: q.id, question_type: q.question_type, prompt: q.prompt, content: q.content, points: Number(q.points), mediaUrl: q.mediaUrl, sectionId: q.section_id }] : []
   })
 
   return (
@@ -49,6 +55,7 @@ export default async function TakeTestPage({ params }: PageProps<"/tests/[id]/ta
         deadline={attempt.deadline_at}
         optionOrders={attempt.option_orders}
         questions={ordered}
+        sections={sections.map((s) => ({ id: s.id, title: s.title, instructions: s.instructions, passage: s.passage, audioUrl: s.audioUrl, imageUrl: s.imageUrl }))}
         initialResponses={responses}
       />
     </>

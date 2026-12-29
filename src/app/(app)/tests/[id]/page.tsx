@@ -1,5 +1,5 @@
 import { Trans } from "@/i18n/client"
-import { ArrowLeftIcon, ClockIcon, PencilIcon, PlayIcon, UsersIcon } from "lucide-react"
+import { ArrowLeftIcon, ClockIcon, DownloadIcon, PencilIcon, PlayIcon, UsersIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -13,8 +13,12 @@ import { StatTiles } from "@/components/shared/stat-tiles"
 import { TabNav } from "@/components/shared/tab-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { routes, testAttemptPath, testEditPath, testPath, testTakePath } from "@/config/routes"
+import { routes, testAttemptPath, testEditPath, testExportPath, testPath, testTakePath } from "@/config/routes"
 import { listBankQuestions } from "@/features/question-bank/server/bank-service"
+import { FileUploader } from "@/features/assignments/components/file-uploader"
+import { SectionView } from "@/features/exams/components/section-view"
+import { areaLabel, SCHEME_LABELS } from "@/features/exams/exam"
+import { listSections } from "@/features/exams/server/exam-service"
 import { closeExpiredAttemptsAction, startTestAction } from "@/features/tests/actions"
 import { QuestionPreview } from "@/features/tests/components/question-preview"
 import { ScoreDistributionChart } from "@/features/tests/components/score-chart"
@@ -22,6 +26,7 @@ import { QuestionPicker, TestLifecycle, TestQuestionControls } from "@/features/
 import { AttemptStatusText, TestStatusBadge } from "@/features/tests/components/test-status-badge"
 import {
   bestAttempts,
+  CEFR_LABELS,
   QUESTION_TYPE_LABELS,
   REVIEW_POLICY_LABELS,
   scoreDistribution,
@@ -127,6 +132,7 @@ async function Settings({ test }: { test: TestDetail }) {
     ["Total score", String(Number(test.total_score))],
     ["Order", [test.shuffle_questions && t("questions shuffled"), test.shuffle_options && t("options shuffled")].filter(Boolean).join(", ") || t("Fixed")],
     ["Answers shown", t(REVIEW_POLICY_LABELS[test.review_policy])],
+    ...(test.scheme ? [["Marking scheme", [t(SCHEME_LABELS[test.scheme]), test.scheme_level && CEFR_LABELS[test.scheme_level]].filter(Boolean).join(" · ")]] : []),
     ["Set by", test.created_by_name || "—"],
   ]
   return (
@@ -149,7 +155,8 @@ async function Settings({ test }: { test: TestDetail }) {
 async function QuestionsView({ test, isEditor }: { test: TestDetail; isEditor: boolean }) {
   const t = await getT()
   const db = await createClient()
-  const questions = await listTestQuestions(db, test.id)
+  const [questions, sections, attempts] = await Promise.all([listTestQuestions(db, test.id), listSections(db, test.id), isEditor ? listAttempts(db, test.id) : []])
+  const sectionById = new Map(sections.map((s) => [s.id, s]))
   const [keys, bank] = await Promise.all([
     listTestKeys(db, questions.map((q) => q.id)),
     isEditor && test.status === "draft" ? listBankQuestions(db) : [],
@@ -160,7 +167,7 @@ async function QuestionsView({ test, isEditor }: { test: TestDetail; isEditor: b
   return (
     <>
       {isEditor && (
-        <TestLifecycle testId={test.id} status={test.status} hasQuestions={questions.length > 0} canDelete={test.status === "draft" && !test.published_at} />
+        <TestLifecycle testId={test.id} status={test.status} hasQuestions={questions.length > 0} attempts={attempts.length} />
       )}
       <Card>
         <CardHeader>
@@ -197,8 +204,27 @@ async function QuestionsView({ test, isEditor }: { test: TestDetail; isEditor: b
             <p className="text-muted-foreground text-sm">{t("No questions yet.")}</p>
           ) : (
             <ol className="grid gap-4">
-              {questions.map((q, index) => (
-                <li key={q.id} className="flex items-start justify-between gap-3 border-b pb-4 last:border-0 last:pb-0">
+              {questions.map((q, index) => {
+                const section = q.section_id && q.section_id !== questions[index - 1]?.section_id ? sectionById.get(q.section_id) : undefined
+                return (
+                <li key={q.id} className="grid gap-4 border-b pb-4 last:border-0 last:pb-0">
+                  {section && (
+                    <div className="grid gap-2">
+                      <SectionView
+                        section={{ id: section.id, title: section.title, instructions: section.instructions, passage: section.passage, audioUrl: section.audioUrl, imageUrl: section.imageUrl }}
+                      />
+                      {isEditor && test.status !== "archived" && (
+                        <FileUploader
+                          target={{ kind: "exam", testId: test.id, target: "section_audio", targetId: section.id }}
+                          remaining={1}
+                          label={section.audioUrl ? "Replace recording" : "Add a recording"}
+                          accept=".mp3,.m4a,.wav,.webm"
+                          compact
+                        />
+                      )}
+                    </div>
+                  )}
+                  <div className="flex items-start justify-between gap-3">
                   <div className="flex gap-2">
                     <span className="font-medium tabular-nums">{index + 1}.</span>
                     <QuestionPreview
@@ -209,13 +235,16 @@ async function QuestionsView({ test, isEditor }: { test: TestDetail; isEditor: b
                       answerKey={keys.get(q.id)?.answer as never}
                       explanation={keys.get(q.id)?.explanation}
                       mediaUrl={q.mediaUrl}
+                      area={q.area ? areaLabel(q.area) : null}
                     />
                   </div>
                   {draft && (
                     <TestQuestionControls testQuestionId={q.id} points={Number(q.points)} first={index === 0} last={index === questions.length - 1} />
                   )}
+                  </div>
                 </li>
-              ))}
+                )
+              })}
             </ol>
           )}
         </CardContent>
@@ -235,6 +264,13 @@ async function ResultsView({ test, isEditor }: { test: TestDetail; isEditor: boo
 
   return (
     <section className="grid gap-3">
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm" variant="outline">
+          <a href={testExportPath(test.id)} download>
+            <DownloadIcon aria-hidden /> {t("Download results (Excel)")}
+          </a>
+        </Button>
+      </div>
       {isEditor && expired > 0 && (
         <div>
           <ConfirmActionButton

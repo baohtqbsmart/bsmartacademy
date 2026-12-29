@@ -77,6 +77,12 @@ export type QuestionContent = {
   min_words?: number
   max_words?: number
   max_seconds?: number
+  /** true_false: a group of statements, each true or false. */
+  statements?: string[]
+  /** How a group of statements is scored; without it, each counts the same. */
+  scale?: "moet"
+  /** The number printed in the exam file the question came from. */
+  number?: number
 }
 
 export type AnswerKey = {
@@ -85,6 +91,10 @@ export type AnswerKey = {
   blanks?: string[][]
   case_sensitive?: boolean
   accepted?: string[]
+  /** The accepted list is complete: anything else is wrong at once. */
+  strict?: boolean
+  /** true_false with statements. */
+  values?: boolean[]
 }
 
 export type SpokenFile = { path: string; name: string; mime: string; size: number }
@@ -93,6 +103,7 @@ export type Response = {
   choice?: number
   choices?: number[]
   value?: boolean
+  values?: (boolean | null)[]
   pairs?: number[]
   blanks?: string[]
   text?: string
@@ -136,10 +147,14 @@ export function isAnswered(response: Response | null | undefined) {
   if (!response) return false
   if (response.choice !== undefined || response.value !== undefined || response.file) return true
   if (response.choices?.length) return true
+  if (response.values?.some((v) => v !== null)) return true
   if (response.pairs?.some((p) => p >= 0)) return true
   if (response.blanks?.some((b) => b.trim() !== "")) return true
   return (response.text ?? "").trim() !== ""
 }
+
+/** "a) True; b) False" (both words are translated where they are shown). */
+const describeValues = (values: (boolean | null)[]) => values.map((v, i) => `${String.fromCharCode(97 + i)}) ${v === null ? "—" : v ? "True" : "False"}`).join("; ")
 
 /** A response as text for review screens. */
 export function describeResponse(type: QuestionType, content: QuestionContent, response: Response | null | undefined): string | null {
@@ -152,7 +167,7 @@ export function describeResponse(type: QuestionType, content: QuestionContent, r
     case "multiple_response":
       return (response.choices ?? []).map((i) => options[i] ?? "?").join(", ")
     case "true_false":
-      return response.value ? "True" : "False"
+      return content.statements ? describeValues(response.values ?? []) : response.value ? "True" : "False"
     case "matching":
       return (content.left ?? [])
         .map((left, i) => `${left} → ${(response.pairs?.[i] ?? -1) >= 0 ? content.right?.[response.pairs![i]] : "—"}`)
@@ -177,6 +192,7 @@ export function describeKey(type: QuestionType, content: QuestionContent, key: A
     case "multiple_response":
       return Array.isArray(key.correct) ? key.correct.map((i) => options[i]).join(", ") : null
     case "true_false":
+      if (content.statements) return key.values ? describeValues(key.values) : null
       return typeof key.correct === "boolean" ? (key.correct ? "True" : "False") : null
     case "matching":
       return (content.left ?? []).map((left, i) => `${left} → ${content.right?.[key.pairs?.[i] ?? -1] ?? "?"}`).join("; ")

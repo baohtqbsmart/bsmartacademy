@@ -2329,6 +2329,8 @@ export type Database = {
           shuffle_options: boolean
           total_score: number
           review_policy: Database["public"]["Enums"]["test_review_policy"]
+          scheme: Database["public"]["Enums"]["exam_scheme"] | null
+          scheme_level: Database["public"]["Enums"]["cefr_level"] | null
           published_at: string | null
           closed_at: string | null
           archived_at: string | null
@@ -2378,6 +2380,49 @@ export type Database = {
           },
         ]
       }
+      test_sections: {
+        Row: {
+          id: string
+          test_id: string
+          position: number
+          title: string
+          instructions: string | null
+          passage: string | null
+          audio_path: string | null
+          image_path: string | null
+        }
+        Insert: never
+        Update: { title?: string; instructions?: string | null; passage?: string | null; audio_path?: string | null; image_path?: string | null }
+        Relationships: [
+          {
+            foreignKeyName: "test_sections_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      writing_grades: {
+        Row: {
+          attempt_id: string
+          test_question_id: string
+          tries: number
+          started_at: string | null
+          scheme: Database["public"]["Enums"]["exam_scheme"] | null
+          scheme_level: Database["public"]["Enums"]["cefr_level"] | null
+          criteria: Json | null
+          summary: string | null
+          details: Json | null
+          model: string | null
+          input_tokens: number | null
+          output_tokens: number | null
+          graded_at: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       test_questions: {
         Row: {
           id: string
@@ -2390,9 +2435,11 @@ export type Database = {
           content: Json
           media_path: string | null
           points: number
+          section_id: string | null
+          area: string | null
         }
         Insert: never
-        Update: { points?: number }
+        Update: { points?: number; media_path?: string | null }
         Relationships: [
           {
             foreignKeyName: "test_questions_test_id_fkey"
@@ -3797,6 +3844,29 @@ export type Database = {
         Args: { target_attempt_id: string; target_question_id: string; new_score: number; new_feedback?: string | null }
         Returns: undefined
       }
+      create_exam: { Args: { fields: Json; sections: Json }; Returns: Json }
+      attempt_areas: {
+        Args: { target_attempt_id: string }
+        Returns: {
+          area: string | null
+          question_type: Database["public"]["Enums"]["question_type"] | null
+          questions: number
+          full_marks: number
+          earned: number
+          possible: number
+          awaiting: number
+        }[]
+      }
+      test_results: {
+        Args: { target_test_id: string }
+        Returns: { attempt_id: string; test_question_id: string; response: Json | null; score: number | null; needs_review: boolean; feedback: string | null }[]
+      }
+      delete_test: { Args: { target_test_id: string; expected_attempts: number }; Returns: undefined }
+      ai_grader_ready: { Args: { token: string }; Returns: boolean }
+      register_ai_grader: { Args: { token: string }; Returns: undefined }
+      begin_writing_grade: { Args: { token: string; target_attempt_id: string; target_question_id: string }; Returns: Json }
+      finish_writing_grade: { Args: { token: string; target_attempt_id: string; target_question_id: string; result: Json }; Returns: number }
+      fail_writing_grade: { Args: { token: string; target_attempt_id: string; target_question_id: string }; Returns: undefined }
       close_expired_attempts: { Args: { target_test_id: string }; Returns: number }
       start_test: { Args: { target_test_id: string }; Returns: string }
       submit_test_attempt: { Args: { target_attempt_id: string }; Returns: undefined }
@@ -4203,6 +4273,7 @@ export type Database = {
       cefr_level: "pre_a1" | "a1" | "a2" | "b1" | "b2" | "c1" | "c2"
       question_difficulty: "easy" | "medium" | "hard"
       bank_question_status: "active" | "archived"
+      exam_scheme: "moet" | "cambridge"
       test_status: "draft" | "published" | "closed" | "archived"
       test_review_policy: "never" | "after_last_attempt" | "after_close"
       test_attempt_status: "in_progress" | "submitted" | "graded"

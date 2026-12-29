@@ -8,8 +8,13 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
 import { routes, testPath } from "@/config/routes"
+import { AreaSummary } from "@/features/exams/components/area-summary"
+import { EssayMarker } from "@/features/exams/components/essay-marker"
+import { areaScores } from "@/features/exams/results"
+import { attemptAreas, listWritingGrades } from "@/features/exams/server/exam-service"
+import { markingStatus } from "@/features/exams/server/grading-service"
 import { AttemptReview } from "@/features/tests/components/attempt-review"
-import { REVIEW_POLICY_LABELS } from "@/features/tests/questions"
+import { asResponse, REVIEW_POLICY_LABELS } from "@/features/tests/questions"
 import { getAttempt, getAttemptDetails } from "@/features/tests/server/attempt-service"
 import { getTest } from "@/features/tests/server/test-service"
 import { can } from "@/lib/auth/permissions"
@@ -18,6 +23,9 @@ import { formatDateTime } from "@/lib/format"
 import { firstParam } from "@/lib/search-params"
 import { createClient } from "@/lib/supabase/server"
 import { getT } from "@/i18n/server"
+
+// The AI marks essays in a Server Action of this page.
+export const maxDuration = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()
@@ -44,12 +52,19 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
   }
 
   // The database decides what this viewer may see (review policy).
-  const details = await getAttemptDetails(db, attempt.id)
+  const [details, areas, grades] = await Promise.all([getAttemptDetails(db, attempt.id), attemptAreas(db, attempt.id), listWritingGrades(db, [attempt.id])])
   const reviewOpen = details.some((d) => d.review_open)
   const canGrade = can(user.permissions, "tests.write")
   const total = Number(test.total_score)
   const justSubmitted = firstParam(await searchParams, "submitted") === "1"
   const toMark = details.filter((d) => d.needs_review && d.manual_score === null).length
+
+  // Essays nobody has marked yet: the AI does it, when it is switched on.
+  const unmarked = details.filter(
+    (d) => d.question_type === "essay" && d.manual_score === null && asResponse(d.response).text?.trim() && !grades.some((g) => g.questionId === d.test_question_id)
+  )
+  const canAsk = can(user.permissions, "test_attempts.write", ["own"]) || canGrade
+  const marking = attempt.status === "submitted" && unmarked.length > 0 && canAsk ? await markingStatus(db) : "off"
 
   return (
     <>
@@ -63,7 +78,7 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
           <CircleCheckIcon />
           <AlertTitle>{t("Test submitted")}</AlertTitle>
           <AlertDescription>
-            {t("Handed in {dateTime}. Reference: {value}.{value2}", { dateTime: formatDateTime(attempt.submitted_at), value: attempt.id.slice(0, 8).toUpperCase(), value2: attempt.status === "graded" ? " It has been marked automatically." : " Some answers will be marked by your teacher." })}
+            {t("Handed in {dateTime}. Reference: {value}.{value2}", { dateTime: formatDateTime(attempt.submitted_at), value: attempt.id.slice(0, 8).toUpperCase(), value2: attempt.status === "graded" ? ` ${t("It has been marked automatically.")}` : ` ${t("Some answers will be marked by your teacher.")}` })}
           </AlertDescription>
         </Alert>
       )}
@@ -90,6 +105,10 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
         </CardContent>
       </Card>
 
+      {marking === "on" && <EssayMarker attemptId={attempt.id} questionIds={unmarked.map((d) => d.test_question_id)} auto={!canGrade} />}
+
+      <AreaSummary areas={areaScores(areas)} scheme={test.scheme} />
+
       {!reviewOpen && (
         <Alert>
           <LockIcon />
@@ -98,7 +117,7 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
         </Alert>
       )}
 
-      <AttemptReview rows={details} attemptId={attempt.id} canGrade={canGrade} />
+      <AttemptReview rows={details} attemptId={attempt.id} canGrade={canGrade} grades={grades} />
     </>
   )
 }

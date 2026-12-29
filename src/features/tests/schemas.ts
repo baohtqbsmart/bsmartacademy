@@ -69,6 +69,7 @@ export const responseSchema = z.union([
   z.object({ choice: index }).strict(),
   z.object({ choices: z.array(index).max(8) }).strict(),
   z.object({ value: z.boolean() }).strict(),
+  z.object({ values: z.array(z.boolean().nullable()).max(10) }).strict(),
   z.object({ pairs: z.array(index).max(10) }).strict(),
   z.object({ blanks: z.array(z.string().max(200)).max(20) }).strict(),
   z.object({ text: z.string().max(10000, "Answers can be at most 10,000 characters.") }).strict(),

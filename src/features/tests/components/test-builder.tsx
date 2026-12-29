@@ -12,11 +12,11 @@ import { Input } from "@/components/ui/input"
 import {
   addQuestionsAction,
   changeTestStatusAction,
-  deleteDraftTestAction,
   moveTestQuestionAction,
   removeTestQuestionAction,
   setTestQuestionPointsAction,
 } from "@/features/tests/actions"
+import { deleteTestAction } from "@/features/exams/actions"
 import { addLessonQuestionsAction } from "@/features/english/actions"
 import {
   CEFR_LABELS,
@@ -30,7 +30,7 @@ import {
 } from "@/features/tests/questions"
 import { useT } from "@/i18n/client"
 
-export function TestLifecycle({ testId, status, hasQuestions, canDelete }: { testId: string; status: TestStatus; hasQuestions: boolean; canDelete: boolean }) {
+export function TestLifecycle({ testId, status, hasQuestions, attempts }: { testId: string; status: TestStatus; hasQuestions: boolean; attempts: number }) {
   const t = useT()
   const run = (action: string) => changeTestStatusAction.bind(null, { testId, action })
   return (
@@ -79,20 +79,33 @@ export function TestLifecycle({ testId, status, hasQuestions, canDelete }: { tes
           <ArchiveRestoreIcon aria-hidden /> {t("Restore")}
         </ConfirmActionButton>
       )}
-      {canDelete && (
-        <ConfirmActionButton
-          variant="ghost"
-          title={t("Delete this draft?")}
-          description={t("The draft and its question copies are deleted. Bank questions are not affected.")}
-          confirmLabel={t("Delete")}
-          successMessage={t("Draft deleted.")}
-          destructive
-          action={deleteDraftTestAction.bind(null, { testId })}
-        >
-          <Trash2Icon aria-hidden /> {t("Delete draft")}
-        </ConfirmActionButton>
-      )}
+      <DeleteTestButton testId={testId} attempts={attempts}>
+        <Trash2Icon aria-hidden /> {t("Delete test")}
+      </DeleteTestButton>
     </div>
+  )
+}
+
+/** Deletes a test for good. When students have results, the message says how many will be lost. */
+export function DeleteTestButton({ testId, attempts, children, label }: { testId: string; attempts: number; children: React.ReactNode; label?: string }) {
+  const t = useT()
+  return (
+    <ConfirmActionButton
+      variant="ghost"
+      title={t("Delete this test for good?")}
+      description={
+        attempts > 0
+          ? t("{attempts} attempts by students, with their answers and marks, are deleted too. This cannot be undone. Download the results file first if you still need it.", { attempts })
+          : t("The test and its questions are deleted. No student has taken it. This cannot be undone.")
+      }
+      confirmLabel={t("Delete for good")}
+      successMessage={t("Test deleted.")}
+      destructive
+      aria-label={label}
+      action={deleteTestAction.bind(null, { testId, attempts })}
+    >
+      {children}
+    </ConfirmActionButton>
   )
 }
 

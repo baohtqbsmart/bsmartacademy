@@ -1,4 +1,4 @@
-import { FileCheckIcon, PlusIcon } from "lucide-react"
+import { FileCheckIcon, FileUpIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -8,6 +8,9 @@ import { ListFilters } from "@/components/shared/list-filters"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { Button } from "@/components/ui/button"
 import { routes, testPath } from "@/config/routes"
+import { EnableMarking } from "@/features/exams/components/essay-marker"
+import { markingStatus } from "@/features/exams/server/grading-service"
+import { DeleteTestButton } from "@/features/tests/components/test-builder"
 import { TestStatusBadge } from "@/features/tests/components/test-status-badge"
 import { TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
 import { listTestClasses, listTests, type TestListItem } from "@/features/tests/server/test-service"
@@ -66,7 +69,12 @@ export default async function TestsPage({ searchParams }: PageProps<"/tests">) {
   const q = firstParam(params, "q")
   const classId = uuidParam(params, "class")
   const status = enumParam(params, "status", STATUSES)
-  const [tests, classes] = await Promise.all([listTests(db, { q, classId, status: status ?? "current" }), listTestClasses(db)])
+  const canWrite = can(user.permissions, "tests.write")
+  const [tests, classes, marking] = await Promise.all([
+    listTests(db, { q, classId, status: status ?? "current" }),
+    listTestClasses(db),
+    user.roleCode === "super_admin" ? markingStatus(db) : "off",
+  ])
 
   return (
     <>
@@ -75,14 +83,22 @@ export default async function TestsPage({ searchParams }: PageProps<"/tests">) {
         description={tr("Build tests from the question bank, publish them to a class, mark and analyse the results.")}
         actions={
           can(user.permissions, "tests.write") && (
-            <Button asChild>
-              <Link href={routes.testNew}>
-                <PlusIcon aria-hidden /> {tr("New test")}
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="outline">
+                <Link href={routes.testNew}>
+                  <PlusIcon aria-hidden /> {tr("New test")}
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link href={routes.testImport}>
+                  <FileUpIcon aria-hidden /> {tr("From a Word or PDF file")}
+                </Link>
+              </Button>
+            </>
           )
         }
       />
+      {marking === "needs_admin" && <EnableMarking />}
       <ListFilters
         basePath={routes.tests}
         values={{ q, class: classId, status }}
@@ -115,6 +131,19 @@ export default async function TestsPage({ searchParams }: PageProps<"/tests">) {
           },
           { header: "Closes", cell: (t) => <span className="tabular-nums">{formatDateTime(t.available_until)}</span> },
           { header: "Status", cell: (t) => <TestStatusBadge status={t.status} /> },
+          ...(canWrite
+            ? [
+                {
+                  header: "",
+                  key: "delete",
+                  cell: (t: TestListItem) => (
+                    <DeleteTestButton testId={t.id} attempts={t.test_attempts.length} label={tr("Delete {title}", { title: t.title })}>
+                      <Trash2Icon aria-hidden />
+                    </DeleteTestButton>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
     </>

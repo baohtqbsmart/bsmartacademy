@@ -1,4 +1,4 @@
-import { ClipboardListIcon, PlusIcon } from "lucide-react"
+import { ClipboardListIcon, FileUpIcon, PlusIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -8,7 +8,7 @@ import { FilterChips } from "@/components/shared/filter-chips"
 import { ListFilters } from "@/components/shared/list-filters"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { Button } from "@/components/ui/button"
-import { assignmentPath, routes } from "@/config/routes"
+import { assignmentPath, routes, testPath } from "@/config/routes"
 import { AssignmentStatusBadge } from "@/features/assignments/components/badges"
 import { StudentWorkTable } from "@/features/assignments/components/student-work-table"
 import {
@@ -23,6 +23,7 @@ import {
   type AssignmentStatus,
   type WorkStatus,
 } from "@/features/assignments/status"
+import { listTests } from "@/features/tests/server/test-service"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
 import { formatDateTime } from "@/lib/format"
@@ -63,7 +64,15 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
   // Students and parents: their (children's) work, newest first.
   if (!can(user.permissions, "assignments.read", ["all", "assigned"])) {
     const isParent = can(user.permissions, "assignments.read", ["children"])
-    const rows = await listStudentAssignments(db, "family")
+    const canTake = can(user.permissions, "test_attempts.write", ["own"])
+    const [rows, tests] = await Promise.all([listStudentAssignments(db, "family"), canTake ? listTests(db, { status: "published" }) : []])
+    const now = new Date()
+    const openTests = tests.filter(
+      (x) =>
+        (!x.available_from || new Date(x.available_from) <= now) &&
+        (!x.available_until || new Date(x.available_until) > now) &&
+        (x.test_attempts.length === 0 || x.test_attempts.some((a) => a.status === "in_progress"))
+    )
     const tab = enumParam(await searchParams, "tab", WORK_TABS) ?? "all"
     const shown = rows.filter((r) => tab === "all" || WORK_TAB_STATUSES[tab].includes(r.status))
     return (
@@ -72,6 +81,23 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
           title={tr("Assignments")}
           description={isParent ? tr("Your children's assignments, what is handed in and returned grades.") : tr("Your assignments and returned grades.")}
         />
+        {openTests.length > 0 && (
+          <section className="grid gap-2 rounded-lg border bg-[#f6faef] p-4 dark:bg-muted/40">
+            <h2 className="font-semibold">{tr("Tests to do now")}</h2>
+            <ul className="grid gap-2">
+              {openTests.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>
+                    <span className="font-medium">{x.title}</span> <span className="text-muted-foreground">{x.class?.name}</span>
+                  </span>
+                  <Button asChild size="sm">
+                    <Link href={testPath(x.id)}>{x.test_attempts.length > 0 ? tr("Continue") : tr("Do the test")}</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <FilterChips
           label={tr("Filter by status")}
           chips={WORK_TABS.map((key) => ({
@@ -105,11 +131,20 @@ export default async function AssignmentsPage({ searchParams }: PageProps<"/assi
         description={tr("Homework, quizzes and projects set for your classes.")}
         actions={
           canWrite && (
-            <Button asChild>
-              <Link href={classId ? `${routes.assignmentNew}?class=${classId}` : routes.assignmentNew}>
-                <PlusIcon aria-hidden /> {tr("New assignment")}
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="outline">
+                <Link href={classId ? `${routes.assignmentNew}?class=${classId}` : routes.assignmentNew}>
+                  <PlusIcon aria-hidden /> {tr("New assignment")}
+                </Link>
+              </Button>
+              {can(user.permissions, "tests.write") && (
+                <Button asChild>
+                  <Link href={classId ? `${routes.testImport}?class=${classId}` : routes.testImport}>
+                    <FileUpIcon aria-hidden /> {tr("From a Word or PDF file")}
+                  </Link>
+                </Button>
+              )}
+            </>
           )
         }
       />

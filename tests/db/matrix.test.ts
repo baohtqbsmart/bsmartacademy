@@ -331,6 +331,7 @@ describe("direct URL access per role", () => {
     routes.questionNew,
     routes.questionEdit,
     routes.testNew,
+    routes.testImport,
     routes.testEdit,
     routes.wordNew,
     routes.wordEdit,
@@ -424,6 +425,8 @@ describe("direct URL access per role", () => {
     routes.taxLedger,
     // Opened from a student in the receipts list.
     routes.studentReceipts,
+    // Opened from the tests page.
+    routes.testImport,
     routes.report,
     // Ledgers are opened from the tax page.
     routes.taxLedger,

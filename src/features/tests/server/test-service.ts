@@ -18,7 +18,7 @@ export async function listTests(db: DbClient, filters: { q?: string; classId?: s
   let query = db
     .from("tests")
     .select(
-      `id, title, status, class_id, available_from, available_until, time_limit_minutes, max_attempts, total_score, review_policy, created_at,
+      `id, title, status, class_id, available_from, available_until, time_limit_minutes, max_attempts, total_score, review_policy, scheme, created_at,
        class:classes(id, name), test_questions(count), test_attempts(student_id, attempt_number, status, score)`
     )
     .order("created_at", { ascending: false })
@@ -38,7 +38,7 @@ export async function getTest(db: DbClient, testId: string) {
     .from("tests")
     .select(
       `id, class_id, title, description, instructions, status, available_from, available_until, time_limit_minutes, max_attempts,
-       shuffle_questions, shuffle_options, total_score, review_policy, published_at, closed_at, archived_at, created_by_name, unit_id,
+       shuffle_questions, shuffle_options, total_score, review_policy, scheme, scheme_level, published_at, closed_at, archived_at, created_by_name, unit_id,
        class:classes(id, name, status, course:courses(id, name))`
     )
     .eq("id", testId)
@@ -53,7 +53,7 @@ export type TestDetail = NonNullable<Awaited<ReturnType<typeof getTest>>>
 export async function listTestQuestions(db: DbClient, testId: string) {
   const { data, error } = await db
     .from("test_questions")
-    .select("id, position, source_question_id, source_version, question_type, prompt, content, media_path, points")
+    .select("id, position, source_question_id, source_version, question_type, prompt, content, media_path, points, section_id, area")
     .eq("test_id", testId)
     .order("position")
   if (error) throw fromPostgrestError(error)
@@ -125,12 +125,6 @@ export async function changeTestStatus(db: DbClient, input: z.output<typeof test
   if (data.length === 0) throw new AppError("NOT_FOUND", "Test not found, or you may not change it.")
 }
 
-export async function deleteDraftTest(db: DbClient, testId: string) {
-  const { data, error } = await db.from("tests").delete().eq("id", testId).select("id")
-  if (error) throw fromPostgrestError(error)
-  if (data.length === 0) throw new AppError("CONFLICT", "Only drafts that were never published can be deleted. Archive it instead.")
-}
-
 export async function addQuestions(db: DbClient, testId: string, questionIds: string[]) {
   const { data, error } = await db.rpc("add_test_questions", { target_test_id: testId, question_ids: questionIds })
   if (error) throw fromPostgrestError(error)
@@ -175,6 +169,22 @@ export async function listAttempts(db: DbClient, testId: string, studentId?: str
 }
 
 export type AttemptRow = Awaited<ReturnType<typeof listAttempts>>[number]
+
+/** Every handed-in answer with its mark (the test's teachers and academy staff). */
+export async function loadResults(db: DbClient, testId: string) {
+  const rows = []
+  // The API returns at most 1,000 rows at a time.
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .rpc("test_results", { target_test_id: testId })
+      .order("attempt_id")
+      .order("test_question_id")
+      .range(from, from + 999)
+    if (error) throw fromPostgrestError(error)
+    rows.push(...data)
+    if (data.length < 1000) return rows
+  }
+}
 
 /** Per-question statistics (the test's teachers only). */
 export async function loadQuestionStats(db: DbClient, testId: string) {
