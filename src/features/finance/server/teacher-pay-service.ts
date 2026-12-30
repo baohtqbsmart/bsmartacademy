@@ -3,6 +3,7 @@ import "server-only"
 import { z } from "zod"
 
 import type { teacherPayoutSchema, teacherRateSchema } from "@/features/finance/schemas"
+import { payPreview } from "@/features/finance/teacher-pay"
 import { fromPostgrestError } from "@/lib/errors"
 import { allRows } from "@/lib/supabase/all-rows"
 import type { DbClient } from "@/lib/supabase/types"
@@ -85,4 +86,73 @@ export async function recordTeacherPayout(db: DbClient, input: z.output<typeof t
     payout_note: input.note,
   })
   if (error) throw fromPostgrestError(error)
+}
+
+/** The classes and tuition behind one teacher's month ("YYYY-MM"), before it is paid. Needs tuition.read for everyone. */
+export async function loadPayPreview(db: DbClient, teacherId: string, month: string) {
+  const first = `${month}-01`
+  const next = Number(month.slice(5)) === 12 ? `${Number(month.slice(0, 4)) + 1}-01-01` : `${month.slice(0, 5)}${String(Number(month.slice(5)) + 1).padStart(2, "0")}-01`
+  const [led, tuition, lines, payments, debts] = await Promise.all([
+    db.from("class_members").select("class:classes(id, code, name, course_id, status, deleted_at)").eq("member_role", "lead_teacher").eq("teacher_id", teacherId),
+    db.rpc("monthly_tuition", { target_month: first }),
+    allRows((start, end) => db.from("teacher_tuition_lines").select("*").eq("teacher_id", teacherId).eq("month", first).order("paid_on").order("payment_id").range(start, end)),
+    // The view names the student; the id tells two students with one name apart.
+    allRows((start, end) => db.from("payments").select("id, student_id").gte("paid_on", first).lt("paid_on", next).order("id").range(start, end)),
+    allRows((start, end) =>
+      db
+        .from("invoice_balances")
+        .select("id, student_id, student_tuition_id, remaining")
+        .eq("invoice_status", "open")
+        .gt("remaining", 0)
+        .lt("due_date", next)
+        .not("student_tuition_id", "is", null)
+        .order("id")
+        .range(start, end)
+    ),
+  ])
+  if (led.error) throw fromPostgrestError(led.error)
+  if (tuition.error) throw fromPostgrestError(tuition.error)
+  const classes = led.data.flatMap((m) => (m.class && !m.class.deleted_at && m.class.status === "active" ? [m.class] : []))
+  const codes = new Set(classes.map((c) => c.code))
+  const students = tuition.data
+    .filter((r) => codes.has(r.class_code))
+    .map((r) => ({
+      studentId: r.student_id,
+      student: r.student_name,
+      classCode: r.class_code,
+      fee: r.fee === null ? null : Number(r.fee),
+      invoiced: r.invoiced === null ? null : Number(r.invoiced),
+      paid: r.paid === null ? null : Number(r.paid),
+    }))
+
+  // An invoice belongs to a course; the student's class of that course is the one it is owed for.
+  const involved = new Set(students.map((s) => s.studentId))
+  const open = debts.filter((d) => involved.has(d.student_id))
+  const courseOf = new Map<string, string | null>()
+  const tuitionIds = [...new Set(open.map((d) => d.student_tuition_id!))]
+  for (let i = 0; i < tuitionIds.length; i += 100) {
+    const { data, error } = await db.from("student_tuitions").select("id, plan:tuition_plans(course_id)").in("id", tuitionIds.slice(i, i + 100))
+    if (error) throw fromPostgrestError(error)
+    for (const row of data) courseOf.set(row.id, row.plan?.course_id ?? null)
+  }
+  const owed = open.flatMap((d) => {
+    const course = courseOf.get(d.student_tuition_id!)
+    const taken = students.find((s) => s.studentId === d.student_id && classes.some((c) => c.code === s.classCode && c.course_id === course))
+    return taken ? [{ studentId: d.student_id, classCode: taken.classCode, amount: Number(d.remaining) }] : []
+  })
+  const payer = new Map(payments.map((p) => [p.id, p.student_id]))
+  return payPreview(
+    classes,
+    students,
+    lines.map((l) => ({
+      studentId: payer.get(l.payment_id) ?? l.student_name,
+      student: l.student_name,
+      classCode: l.class_code,
+      receipt: l.receipt_number,
+      date: l.paid_on,
+      description: l.description,
+      amount: Number(l.amount),
+    })),
+    owed
+  )
 }

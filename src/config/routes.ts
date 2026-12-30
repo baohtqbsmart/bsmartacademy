@@ -108,6 +108,7 @@ export const routes = {
   finance: "/finance",
   expenses: "/finance/expenses",
   teacherPay: "/finance/teachers",
+  teacherPayPreview: "/finance/teachers/preview",
   teacherVoucher: "/finance/teachers/[id]",
   tax: "/finance/tax",
   taxLedger: "/finance/tax/ledger",
@@ -198,6 +199,7 @@ export const aiDraftPath = (id: string) => `/ai/${id}`
 export const invoicePath = (id: string) => `/tuition/invoices/${id}`
 export const receiptPath = (id: string) => `/tuition/payments/${id}/receipt`
 export const studentReceiptsPath = (studentId: string) => `/tuition/receipts/${studentId}`
+export const teacherPayPreviewPath = (teacherId: string, month: string) => `/finance/teachers/preview?teacher=${teacherId}&month=${month}`
 export const teacherVoucherPath = (id: string) => `/finance/teachers/${id}`
 export const certificatePath = (id: string) => `/certificates/${id}`
 export const verifyPath = (code: string) => `/verify/${code}`

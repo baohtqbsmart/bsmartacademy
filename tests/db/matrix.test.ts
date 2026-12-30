@@ -398,6 +398,7 @@ describe("direct URL access per role", () => {
     routes.expenses,
     routes.teacherPay,
     routes.teacherVoucher,
+    routes.teacherPayPreview,
     routes.tax,
     routes.taxLedger,
     routes.adminDashboard,
@@ -420,6 +421,8 @@ describe("direct URL access per role", () => {
   // Pages reachable by URL but not listed in the menu.
   const notInMenu = new Set<string>([
     ...Object.keys(routeAccess).filter((route) => route.includes("[id]") || route.endsWith("/new")),
+    // Reached from the teacher pay page.
+    routes.teacherPayPreview,
     // Reached from the Writing & speaking page.
     routes.assessmentHistory,
     routes.assessmentRubrics,

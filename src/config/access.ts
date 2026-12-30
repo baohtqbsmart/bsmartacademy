@@ -148,6 +148,7 @@ export const routeAccess = {
   [routes.finance]: { permission: "finance.read" },
   [routes.expenses]: { permission: "finance.read" },
   [routes.teacherPay]: { permission: "finance.read" },
+  [routes.teacherPayPreview]: { permission: "finance.read" },
   [routes.teacherVoucher]: { permission: "finance.read" },
   [routes.tax]: { permission: "finance.read" },
   [routes.taxLedger]: { permission: "finance.read" },

@@ -56,6 +56,26 @@ const receipts: Record<string, string> = {
   "Enter an amount above zero.": "Hãy nhập số tiền lớn hơn 0.",
   "This is more than what is left to pay for the month.": "Số tiền này lớn hơn phần còn phải chi của tháng.",
   "Choose a month.": "Hãy chọn tháng.",
+  "Preview and pay": "Xem trước & chi",
+  "Preview before paying": "Xem trước khi chi",
+  "{name}, month {month}": "{name}, tháng {month}",
+  "The tuition this teacher's pay is worked out from. Check it before paying.": "Học phí dùng để tính thù lao của giáo viên này. Hãy xem lại trước khi chi.",
+  "Has paid": "Đã đóng",
+  "Paid, still owes": "Đã đóng, còn nợ",
+  "Has not paid": "Chưa đóng",
+  "No invoice yet": "Chưa có hóa đơn",
+  "Paid in another month": "Đã đóng vào tháng khác",
+  "Full scholarship": "Học bổng 100%",
+  "Paid this month": "Đóng trong tháng",
+  "{n} students have paid": "{n} học sinh đã đóng",
+  "{paid} of {count} students have paid": "{paid}/{count} học sinh đã đóng",
+  "Set the share first": "Hãy đặt tỷ lệ trước",
+  "{percent}% of the tuition collected": "{percent}% học phí đã thu",
+  "Students still owe {amount}. The teacher's share of it is added in the month it is paid.":
+    "Học sinh còn nợ {amount}. Khi các em đóng, phần của giáo viên sẽ được tính vào tháng đóng tiền.",
+  "No students and no tuition for this month": "Tháng này chưa có học sinh và học phí",
+  "Class total": "Tổng của lớp",
+  "Teacher's {percent}%": "Phần giáo viên {percent}%",
 }
 
 export default receipts

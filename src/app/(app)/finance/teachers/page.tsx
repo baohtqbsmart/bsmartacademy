@@ -1,4 +1,4 @@
-import { HandCoinsIcon, PrinterIcon } from "lucide-react"
+import { EyeIcon, HandCoinsIcon, PrinterIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -9,11 +9,11 @@ import { SimpleTable } from "@/components/shared/simple-table"
 import { StatTiles } from "@/components/shared/stat-tiles"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { routes, teacherVoucherPath } from "@/config/routes"
+import { routes, teacherPayPreviewPath, teacherVoucherPath } from "@/config/routes"
 import { VoidExpenseButton } from "@/features/finance/components/finance-dialogs"
 import { TeacherPayoutDialog, TeacherRateDialog } from "@/features/finance/components/teacher-pay-dialogs"
 import { loadTeacherPay } from "@/features/finance/server/teacher-pay-service"
-import { teacherMonth } from "@/features/finance/teacher-pay"
+import { payMonths, teacherMonth } from "@/features/finance/teacher-pay"
 import { FIRST_TAX_YEAR } from "@/features/finance/year"
 import { getT } from "@/i18n/server"
 import { can } from "@/lib/auth/permissions"
@@ -36,15 +36,8 @@ export default async function TeacherPayPage({ searchParams }: PageProps<"/finan
   const t = await getT()
   const user = await requireRouteAccess(routes.teacherPay)
   const canWrite = can(user.permissions, "finance.write")
-  const current = todayInAcademy().slice(0, 7)
-  const requested = firstParam(await searchParams, "month") ?? ""
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) && requested >= `${FIRST_TAX_YEAR}-01` && requested <= current ? requested : current
+  const { month, months, current } = payMonths(firstParam(await searchParams, "month"), todayInAcademy(), FIRST_TAX_YEAR)
   const year = Number(month.slice(0, 4))
-
-  // Newest first, back to the first year with records.
-  const months: string[] = []
-  for (let y = Number(current.slice(0, 4)); y >= FIRST_TAX_YEAR; y--)
-    for (let m = y === Number(current.slice(0, 4)) ? Number(current.slice(5)) : 12; m >= 1; m--) months.push(`${y}-${String(m).padStart(2, "0")}`)
 
   const { teachers, tuition, vouchers, paid } = await loadTeacherPay(await createClient(), year)
   const rows = teachers.map((teacher) => ({ ...teacher, ...teacherMonth(teacher.id, teacher.percent, month, tuition, paid) }))
@@ -99,21 +92,21 @@ export default async function TeacherPayPage({ searchParams }: PageProps<"/finan
             cell: (r) =>
               r.remaining < 0 ? <Badge variant="outline">{t("Advanced {amount} too much", { amount: formatVnd(-r.remaining) })}</Badge> : <span className="font-semibold">{money(r.remaining)}</span>,
           },
-          ...(canWrite
-            ? [
-                {
-                  header: "",
-                  key: "actions",
-                  cell: (r: (typeof rows)[number]) =>
-                    r.percent !== null && (
-                      <span className="flex justify-end gap-2">
-                        <TeacherPayoutDialog kind="advance" teacherId={r.id} name={r.name} month={month} remaining={r.remaining} />
-                        {r.remaining > 0 && <TeacherPayoutDialog kind="salary" teacherId={r.id} name={r.name} month={month} remaining={r.remaining} />}
-                      </span>
-                    ),
-                },
-              ]
-            : []),
+          {
+            header: "",
+            key: "actions",
+            cell: (r) => (
+              <span className="flex justify-end gap-2">
+                {canWrite && r.percent !== null && <TeacherPayoutDialog kind="advance" teacherId={r.id} name={r.name} month={month} remaining={r.remaining} />}
+                {/* The month's pay is recorded on the preview, next to the tuition it comes from. */}
+                <Button size="sm" variant={canWrite && r.remaining > 0 ? "default" : "outline"} asChild>
+                  <Link href={teacherPayPreviewPath(r.id, month)}>
+                    <EyeIcon aria-hidden /> {canWrite && r.remaining > 0 ? t("Preview and pay") : t("Preview")}
+                  </Link>
+                </Button>
+              </span>
+            ),
+          },
         ]}
       />
       <section className="grid gap-2">

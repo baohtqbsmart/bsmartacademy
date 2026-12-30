@@ -1237,3 +1237,13 @@ unchanged. "Take the formatting from the Word file" on a test uses this (`restor
 matched in `features/exams/restore.ts`).
 
 **Tests:** `tests/db/text-format.test.ts`, `src/features/exams/parse.test.ts`, `src/features/exams/restore.test.ts`.
+
+## 48. Preview before paying a teacher
+
+`/finance/teachers/preview?teacher=…&month=…` shows the tuition behind a teacher's month: per class,
+which students paid in that month (with receipts), who has not, and the open invoices due by the end
+of the month. Payments come from `teacher_tuition_lines`, so the total is always the one the pay is
+worked out from; the rest comes from `monthly_tuition` and `invoice_balances` (`loadPayPreview`,
+`payPreview`). The month's pay is recorded from this page.
+
+**Tests:** `src/features/finance/teacher-pay.test.ts`.
