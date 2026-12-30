@@ -18,6 +18,7 @@ import brand from "./vi/brand"
 import centre from "./vi/centre"
 import extra from "./vi/extra"
 import exams from "./vi/exams"
+import sampleAccounts from "./vi/sample-accounts"
 import backup from "./vi/backup"
 import outsidePayments from "./vi/outside-payments"
 import receipts from "./vi/receipts"
@@ -51,4 +52,5 @@ export const vi: Readonly<Record<string, string>> = {
   ...exams,
   ...outsidePayments,
   ...backup,
+  ...sampleAccounts,
 }

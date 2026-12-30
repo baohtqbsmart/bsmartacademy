@@ -1,9 +1,10 @@
 "use server"
 
 import { refresh } from "next/cache"
+import { z } from "zod"
 
 import { issueStudentPasswordsSchema, setUserActiveSchema, setUserRoleSchema, userPermissionSchema } from "@/features/users/schemas"
-import { issueStudentPasswords, setUserActive, setUserPermission, setUserRole } from "@/features/users/server/user-service"
+import { issueSampleAccounts, issueStudentPasswords, setUserActive, setUserPermission, setUserRole } from "@/features/users/server/user-service"
 import { runAction } from "@/lib/action"
 import { requirePermission } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -38,6 +39,17 @@ export async function issueStudentPasswordsAction(input: unknown) {
     await requirePermission("users.manage")
     await requirePermission("students.write")
     const issued = await issueStudentPasswords(await createClient(), studentIds)
+    refresh()
+    return issued
+  })
+}
+
+/** Creates the sample student and teacher, or gives them new passwords. */
+export async function issueSampleAccountsAction() {
+  return runAction(z.void(), undefined, async () => {
+    await requirePermission("users.manage")
+    await requirePermission("students.write")
+    const issued = await issueSampleAccounts(await createClient())
     refresh()
     return issued
   })

@@ -1163,3 +1163,15 @@ Each download is audited; the dashboard reminds after 30 days without one. Uploa
 Storage and not included. Restoring: `supabase/restore/restore.sql`, into an empty project.
 
 **Tests:** `tests/db/backup.test.ts` (including a full restore), `src/features/backup/sheets.test.ts`.
+
+## 43. Sample accounts
+
+`/admin/student-accounts` creates one sample student and one sample teacher with a class and course
+of their own (`issue_sample_accounts`, ids in `sample_records`). The restrictive policy
+`hide_sample_rows`, on every table that points to a person, class or course, hides their rows from
+everyone else, so counts, reports, pay and tax need no special case. Triggers refuse tuition and
+pay, and drop notifications they would send to real people. The two accounts do appear in Users &
+roles and in the audit log. **A new table with such a reference must call
+`private.hide_sample_rows('table')` in its migration**; a test checks it.
+
+**Tests:** `tests/db/sample-accounts.test.ts`.

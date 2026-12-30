@@ -3695,6 +3695,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      sample_accounts: { Args: Record<string, never>; Returns: { account_kind: string; login_name: string }[] }
+      issue_sample_accounts: {
+        Args: Record<string, never>
+        Returns: { account_kind: string; login_name: string; initial_password: string }[]
+      }
       issue_student_passwords: {
         Args: { target_students: string[] }
         Returns: {

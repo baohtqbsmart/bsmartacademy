@@ -85,3 +85,20 @@ export async function issueStudentPasswords(db: DbClient, studentIds: string[]) 
   if (error) throw fromPostgrestError(error)
   return data.map((row) => ({ studentId: row.student_id, login: row.login_name, password: row.initial_password }))
 }
+
+export type SampleAccount = { kind: "student" | "teacher"; login: string }
+const sampleKind = (kind: string) => (kind === "teacher" ? ("teacher" as const) : ("student" as const))
+
+/** The sample student and teacher, hidden from every list and figure (docs/ARCHITECTURE.md §43). */
+export async function listSampleAccounts(db: DbClient): Promise<SampleAccount[]> {
+  const { data, error } = await db.rpc("sample_accounts")
+  if (error) throw fromPostgrestError(error)
+  return data.map((row) => ({ kind: sampleKind(row.account_kind), login: row.login_name }))
+}
+
+/** Creates them the first time; always returns new passwords, once. */
+export async function issueSampleAccounts(db: DbClient) {
+  const { data, error } = await db.rpc("issue_sample_accounts")
+  if (error) throw fromPostgrestError(error)
+  return data.map((row) => ({ kind: sampleKind(row.account_kind), login: row.login_name, password: row.initial_password }))
+}
