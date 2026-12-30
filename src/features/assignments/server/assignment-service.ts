@@ -33,7 +33,7 @@ export type AssignmentFilters = {
 export async function listAssignments(db: DbClient, filters: AssignmentFilters = {}) {
   let query = db
     .from("assignments")
-    .select(`${LIST_COLUMNS}, submissions(id, student_id, status, is_late, attempt, submitted_at, submission_grades(score, returned_at))`)
+    .select(`${LIST_COLUMNS}, submissions(id, student_id, status, is_late, attempt, submitted_at, resubmission_allowed, submission_grades(score, returned_at))`)
     .order("due_at", { ascending: false, nullsFirst: true })
     .order("created_at", { ascending: false })
   if (filters.classId) query = query.eq("class_id", filters.classId)

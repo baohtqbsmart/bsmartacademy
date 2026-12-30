@@ -19,7 +19,7 @@ export async function listTests(db: DbClient, filters: { q?: string; classId?: s
     .from("tests")
     .select(
       `id, title, status, class_id, available_from, available_until, time_limit_minutes, max_attempts, total_score, review_policy, scheme, created_at,
-       class:classes(id, name), test_questions(count), test_attempts(student_id, attempt_number, status, score)`
+       class:classes(id, name), test_questions(count), test_attempts(student_id, attempt_number, status, score, retake_allowed)`
     )
     .order("created_at", { ascending: false })
   if (filters.classId) query = query.eq("class_id", filters.classId)
@@ -158,7 +158,7 @@ export async function listAttempts(db: DbClient, testId: string, studentId?: str
   let query = db
     .from("test_attempts")
     .select(
-      "id, student_id, attempt_number, status, started_at, deadline_at, submitted_at, auto_submitted, leave_count, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
+      "id, student_id, attempt_number, status, started_at, deadline_at, submitted_at, auto_submitted, leave_count, retake_allowed, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
     )
     .eq("test_id", testId)
     .order("student_id")

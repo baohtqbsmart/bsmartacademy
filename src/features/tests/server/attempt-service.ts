@@ -18,7 +18,7 @@ export async function getAttempt(db: DbClient, attemptId: string) {
   const { data, error } = await db
     .from("test_attempts")
     .select(
-      "id, test_id, student_id, attempt_number, status, question_order, option_orders, started_at, deadline_at, submitted_at, auto_submitted, leave_count, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
+      "id, test_id, student_id, attempt_number, status, question_order, option_orders, started_at, deadline_at, submitted_at, auto_submitted, leave_count, retake_allowed, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
     )
     .eq("id", attemptId)
     .maybeSingle()
@@ -100,6 +100,12 @@ export async function reportScreen(db: DbClient, attemptId: string, event: Scree
 
 export async function submitAttempt(db: DbClient, attemptId: string) {
   const { error } = await db.rpc("submit_test_attempt", { target_attempt_id: attemptId })
+  if (error) throw fromPostgrestError(error)
+}
+
+/** Lets the student take the test once more, or takes that back (the database checks the teacher's class). */
+export async function setRetake(db: DbClient, attemptId: string, allowed: boolean) {
+  const { error } = await db.rpc("set_test_retake", { target_attempt_id: attemptId, allowed })
   if (error) throw fromPostgrestError(error)
 }
 

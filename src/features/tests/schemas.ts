@@ -47,6 +47,8 @@ export type TestFormOutput = z.output<typeof testSchema>
 
 export const testIdSchema = z.object({ testId: z.uuid() })
 
+export const retakeSchema = z.object({ attemptId: z.uuid(), allowed: z.boolean() })
+
 export const testLifecycleSchema = z.object({
   testId: z.uuid(),
   action: z.enum(["publish", "close", "reopen", "archive", "restore"]),

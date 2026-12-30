@@ -1,11 +1,11 @@
-import { ArrowLeftIcon, RotateCcwIcon, UndoIcon } from "lucide-react"
+import { ArrowLeftIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { z } from "zod"
 
 import { PageHeader } from "@/components/layout/page-header"
-import { ConfirmActionButton } from "@/components/shared/confirm-action-button"
+import { ReopenButton } from "@/components/shared/reopen-button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { assignmentPath, routes, studentPath, submissionPath } from "@/config/routes"
 import { setResubmissionAction } from "@/features/assignments/actions"
@@ -97,31 +97,23 @@ export default async function SubmissionPage({ params }: PageProps<"/assignments
             </Card>
           )}
 
-          {isLatest && submission.status !== "in_progress" && (
+          {isLatest && submission.status !== "in_progress" && assignment.state !== "archived" && (
             <Card>
               <CardHeader>
-                <CardTitle>{t("Resubmission")}</CardTitle>
+                <CardTitle>{t("Do it again")}</CardTitle>
                 <CardDescription>
                   {submission.resubmission_allowed
                     ? t("The student may start a new attempt (their answers are copied into it).")
-                    : t("Handed-in work is locked. Allow a resubmission to let the student try again; this attempt is kept in the history.")}
+                    : t("Handed-in work is locked. Reopen it to let the student try again; this attempt is kept in the history.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <ConfirmActionButton
-                  title={submission.resubmission_allowed ? t("Withdraw the resubmission?") : t("Allow a resubmission?")}
-                  description={
-                    submission.resubmission_allowed
-                      ? t("The student will no longer be able to start a new attempt.")
-                      : "The student can start attempt " + (submission.attempt + 1) + " while the assignment is open."
-                  }
-                  confirmLabel={submission.resubmission_allowed ? t("Withdraw") : t("Allow")}
-                  successMessage={t("Saved.")}
+                <ReopenButton
+                  student={submission.student?.full_name ?? ""}
+                  reopened={submission.resubmission_allowed}
+                  description={t("The student may do this assignment once more, even after the due date. It starts from the previous answers, and the work handed in before is kept.")}
                   action={setResubmissionAction.bind(null, { submissionId: submission.id, allowed: !submission.resubmission_allowed })}
-                >
-                  {submission.resubmission_allowed ? <UndoIcon aria-hidden /> : <RotateCcwIcon aria-hidden />}
-                  {submission.resubmission_allowed ? t("Withdraw resubmission") : t("Allow resubmission")}
-                </ConfirmActionButton>
+                />
               </CardContent>
             </Card>
           )}

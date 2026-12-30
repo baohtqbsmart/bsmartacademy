@@ -1203,3 +1203,17 @@ is no debt, reminder, pause, revenue or teacher share. `set_tuition_rate` may al
 monthly invoices (void and make again); one with a payment or a reported transfer never changes.
 
 **Tests:** `tests/db/tuition-rates.test.ts`, `src/features/tuition/rates.test.ts`.
+
+## 46. Reopening handed-in work
+
+"Reopen work" on a test's results, on an assignment's submissions and on the pages of one attempt
+lets one student do the work once more; it can be taken back until the student starts. Earlier
+attempts stay. Tests: `set_test_retake` sets `test_attempts.retake_allowed` on the latest attempt,
+and `start_test` then ignores the attempt limit, the opening hours and closing (also for attempts
+locked by the leave guard). Marks per question and correct answers are hidden from the family until
+the new attempt is handed in (`private.review_open`); the best result counts, as for any test.
+Assignments: `set_resubmission` as before, but the new attempt may now also be started and handed in
+after the due date or closing, and is not marked late. Archived work cannot be reopened. The family
+gets a notification.
+
+**Tests:** `tests/db/reopen-work.test.ts`.

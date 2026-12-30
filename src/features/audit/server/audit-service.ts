@@ -8,7 +8,7 @@ export const AUDIT_GROUPS = {
   accounts: ["user.role_changed", "user.activated", "user.deactivated", "user.account_created", "user.password_reset", "permission.granted", "permission.revoked", "backup.downloaded", "backup.exported"],
   finance: ["payment.recorded", "payment.voided", "invoice.voided", "tuition.rate_set"],
   content: ["content.visibility_changed", "article.published", "article.deleted", "website.settings_changed"],
-  records: ["student.archived", "student.restored", "teacher.archived", "teacher.restored", "class.archived", "class.restored"],
+  records: ["student.archived", "student.restored", "teacher.archived", "teacher.restored", "class.archived", "class.restored", "test.reopened", "test.reopen_withdrawn"],
 } as const
 
 export type AuditGroup = keyof typeof AUDIT_GROUPS

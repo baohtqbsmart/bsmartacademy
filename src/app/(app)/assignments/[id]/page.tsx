@@ -7,13 +7,14 @@ import { z } from "zod"
 import { PageHeader } from "@/components/layout/page-header"
 import { ConfirmActionButton } from "@/components/shared/confirm-action-button"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ReopenButton } from "@/components/shared/reopen-button"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { assignmentEditPath, assignmentWorkPath, routes, submissionPath } from "@/config/routes"
-import { returnGradesAction } from "@/features/assignments/actions"
+import { returnGradesAction, setResubmissionAction } from "@/features/assignments/actions"
 import { AssignmentStatusBadge, WorkStatusBadge } from "@/features/assignments/components/badges"
 import { FileList } from "@/features/assignments/components/file-list"
 import { FileUploader } from "@/features/assignments/components/file-uploader"
@@ -298,9 +299,19 @@ async function TeacherSections({ assignmentId, assignment }: { assignmentId: str
               key: "open",
               cell: (r) =>
                 r.attempt && r.attempt.status !== "in_progress" ? (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={submissionPath(assignmentId, r.attempt.id)}>{r.attempt.status === "submitted" ? t("Grade") : t("Open")}</Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={submissionPath(assignmentId, r.attempt.id)}>{r.attempt.status === "submitted" ? t("Grade") : t("Open")}</Link>
+                    </Button>
+                    {assignment.state !== "archived" && (
+                      <ReopenButton
+                        student={r.student.full_name}
+                        reopened={r.attempt.resubmission_allowed}
+                        description={t("The student may do this assignment once more, even after the due date. It starts from the previous answers, and the work handed in before is kept.")}
+                        action={setResubmissionAction.bind(null, { submissionId: r.attempt.id, allowed: !r.attempt.resubmission_allowed })}
+                      />
+                    )}
+                  </div>
                 ) : null,
             },
           ]}
@@ -330,6 +341,13 @@ async function StudentSection({ assignment, submittedId }: { assignment: Assignm
         <Link href={assignmentWorkPath(assignment.id)}>{t("Continue working")}</Link>
       </Button>
     )
+  } else if (latest?.resubmission_allowed && assignment.state !== "archived") {
+    action = (
+      <div className="grid justify-items-start gap-2">
+        <p className="text-sm font-medium">{t("Your teacher has reopened this assignment for you: you can do it once more.")}</p>
+        <StartWorkButton assignmentId={assignment.id} label={t("Do it again")} />
+      </div>
+    )
   } else if (!open) {
     action = <p className="text-muted-foreground text-sm">{t("This assignment is closed.")}</p>
   } else if (!latest) {
@@ -338,8 +356,6 @@ async function StudentSection({ assignment, submittedId }: { assignment: Assignm
     ) : (
       <StartWorkButton assignmentId={assignment.id} label={t("Start")} />
     )
-  } else if (latest.resubmission_allowed) {
-    action = <StartWorkButton assignmentId={assignment.id} label={t("Start a new attempt")} />
   }
 
   return (

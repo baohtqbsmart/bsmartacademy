@@ -1,4 +1,4 @@
-import { ArchiveIcon, FilePenLineIcon, LockIcon, SendIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
+import { ArchiveIcon, FilePenLineIcon, LockIcon, RotateCcwIcon, SendIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { lockedForLeaving, TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
@@ -31,6 +31,16 @@ export async function LeaveNote({ attempt }: { attempt: { leave_count: number; a
     <Badge variant="outline" className="gap-1 text-[#b02a2a] dark:text-[#ef7b7b]">
       {lockedForLeaving(attempt) ? <LockIcon className="size-3" aria-hidden /> : <TriangleAlertIcon className="size-3" aria-hidden />}
       {lockedForLeaving(attempt) ? t("Locked: left the screen twice") : t("Left the screen once")}
+    </Badge>
+  )
+}
+
+/** The teacher lets the student do it once more, and the student has not started yet. */
+export async function ReopenedNote() {
+  const t = await getT()
+  return (
+    <Badge variant="outline" className="gap-1">
+      <RotateCcwIcon className="size-3" aria-hidden /> {t("Reopened")}
     </Badge>
   )
 }

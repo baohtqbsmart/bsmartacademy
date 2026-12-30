@@ -277,6 +277,19 @@ export function scoreDistribution(scores: number[], total: number) {
   return bands
 }
 
+type Numbered = { attempt_number: number; status: string; retake_allowed: boolean }
+
+/** One student's latest attempt if the teacher has reopened it and the student has not started again. */
+export function reopenedAttempt<T extends Numbered>(attempts: T[]): T | null {
+  const latest = attempts.reduce<T | null>((last, a) => (last && last.attempt_number > a.attempt_number ? last : a), null)
+  return latest?.retake_allowed ? latest : null
+}
+
+/** How many attempts one student has in all: the test's limit, more once a teacher reopened it. */
+export function attemptLimit(max: number, attempts: Numbered[]) {
+  return Math.max(max, attempts.length + (reopenedAttempt(attempts) ? 1 : 0))
+}
+
 /** Handed in by the leave guard (it acts on the second time) rather than by the clock. */
 export function lockedForLeaving(attempt: { leave_count: number; auto_submitted: boolean }) {
   return attempt.auto_submitted && attempt.leave_count >= 2

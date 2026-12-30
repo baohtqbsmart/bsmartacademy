@@ -47,6 +47,10 @@ export async function StudentWorkTable({ rows, showStudent = false, canWork = fa
                 <Button asChild size="sm">
                   <Link href={assignmentWorkPath(r.assignment.id)}>{r.status === "in_progress" ? t("Continue working") : t("Start work")}</Link>
                 </Button>
+              ) : r.latest?.resubmission_allowed && r.assignment.state !== "archived" ? (
+                <Button asChild size="sm">
+                  <Link href={assignmentPath(r.assignment.id)}>{t("Do it again")}</Link>
+                </Button>
               ) : (
                 <Button asChild size="sm" variant="ghost">
                   <Link href={assignmentPath(r.assignment.id)}>{t("View")}</Link>

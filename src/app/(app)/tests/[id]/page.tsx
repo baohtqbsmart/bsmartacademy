@@ -8,6 +8,7 @@ import { z } from "zod"
 import { PageHeader } from "@/components/layout/page-header"
 import { ConfirmActionButton } from "@/components/shared/confirm-action-button"
 import { EmptyState } from "@/components/shared/empty-state"
+import { ReopenButton } from "@/components/shared/reopen-button"
 import { SimpleTable } from "@/components/shared/simple-table"
 import { StatTiles } from "@/components/shared/stat-tiles"
 import { TabNav } from "@/components/shared/tab-nav"
@@ -19,16 +20,18 @@ import { FileUploader } from "@/features/assignments/components/file-uploader"
 import { SectionView } from "@/features/exams/components/section-view"
 import { areaLabel, SCHEME_LABELS } from "@/features/exams/exam"
 import { listSections } from "@/features/exams/server/exam-service"
-import { closeExpiredAttemptsAction, startTestAction } from "@/features/tests/actions"
+import { closeExpiredAttemptsAction, setRetakeAction, startTestAction } from "@/features/tests/actions"
 import { QuestionPreview } from "@/features/tests/components/question-preview"
 import { ScoreDistributionChart } from "@/features/tests/components/score-chart"
 import { QuestionPicker, TestLifecycle, TestQuestionControls } from "@/features/tests/components/test-builder"
-import { AttemptStatusText, LeaveNote, TestStatusBadge } from "@/features/tests/components/test-status-badge"
+import { AttemptStatusText, LeaveNote, ReopenedNote, TestStatusBadge } from "@/features/tests/components/test-status-badge"
 import {
+  attemptLimit,
   bestAttempts,
   CEFR_LABELS,
   lockedForLeaving,
   QUESTION_TYPE_LABELS,
+  reopenedAttempt,
   REVIEW_POLICY_LABELS,
   scoreDistribution,
   summarizeScores,
@@ -263,6 +266,7 @@ async function ResultsView({ test, isEditor }: { test: TestDetail; isEditor: boo
   for (const a of attempts) byStudent.set(a.student_id, [...(byStudent.get(a.student_id) ?? []), a])
   const expired = attempts.filter((a) => a.status === "in_progress" && a.deadline_at && new Date(a.deadline_at) < new Date()).length
   const rows = students.map((s) => ({ student: s, attempts: byStudent.get(s.id) ?? [] }))
+  const canReopen = isEditor && (test.status === "published" || test.status === "closed")
 
   return (
     <section className="grid gap-3">
@@ -292,7 +296,7 @@ async function ResultsView({ test, isEditor }: { test: TestDetail; isEditor: boo
         empty={<EmptyState icon={UsersIcon} title={t("No students in this class")} />}
         columns={[
           { header: "Student", cell: (r) => <span className="font-medium">{r.student.full_name}</span> },
-          { header: "Attempts", cell: (r) => <span className="tabular-nums">{`${r.attempts.length} / ${test.max_attempts}`}</span> },
+          { header: "Attempts", cell: (r) => <span className="tabular-nums">{`${r.attempts.length} / ${attemptLimit(test.max_attempts, r.attempts)}`}</span> },
           {
             header: "Best",
             cell: (r) => {
@@ -319,11 +323,31 @@ async function ResultsView({ test, isEditor }: { test: TestDetail; isEditor: boo
                         {a.auto_submitted && !lockedForLeaving(a) && t(" · handed in automatically")}
                       </span>
                       <LeaveNote attempt={a} />
+                      {a.id === r.attempts[0].id && a.retake_allowed && <ReopenedNote />}
                     </li>
                   ))}
                 </ul>
               ),
           },
+          ...(canReopen
+            ? [
+                {
+                  header: "",
+                  key: "reopen",
+                  cell: (r: (typeof rows)[number]) => {
+                    const latest = r.attempts[0]
+                    return latest && latest.status !== "in_progress" ? (
+                      <ReopenButton
+                        student={r.student.full_name}
+                        reopened={latest.retake_allowed}
+                        description={t("The student may take this test once more, even after it has closed. Earlier attempts are kept, and the best result counts.")}
+                        action={setRetakeAction.bind(null, { attemptId: latest.id, allowed: !latest.retake_allowed })}
+                      />
+                    ) : null
+                  },
+                },
+              ]
+            : []),
         ]}
       />
     </section>
@@ -425,6 +449,7 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
   const notYet = test.available_from !== null && new Date(test.available_from) > now
   const over = test.status !== "published" || (test.available_until !== null && new Date(test.available_until) <= now)
   const mine = attempts.length
+  const reopened = isStudent && test.status !== "archived" && reopenedAttempt(attempts) !== null
   const leaveRule = test.leave_guard ? `${t("Stay on the test screen: opening another tab or app is recorded, and the second time the test is locked and handed in.")} ` : ""
 
   let action: React.ReactNode = null
@@ -437,11 +462,11 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
           </Link>
         </Button>
       )
-    } else if (over) {
+    } else if (over && !reopened) {
       action = <p className="text-muted-foreground text-sm">{t("This test is closed.")}</p>
-    } else if (notYet) {
+    } else if (notYet && !reopened) {
       action = <p className="text-muted-foreground text-sm">{t("Opens {dateTime}.", { dateTime: formatDateTime(test.available_from) })}</p>
-    } else if (mine >= test.max_attempts) {
+    } else if (mine >= test.max_attempts && !reopened) {
       action = <p className="text-muted-foreground text-sm">{t("You have used all your attempts.")}</p>
     } else {
       action = (
@@ -468,11 +493,12 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
       <CardHeader>
         <CardTitle>{isStudent ? t("Your attempts") : t("Attempts")}</CardTitle>
         <CardDescription>
-          {isStudent && t("{mine} of {max_attempts} used. ", { mine, max_attempts: test.max_attempts })}
+          {isStudent && t("{mine} of {max_attempts} used. ", { mine, max_attempts: attemptLimit(test.max_attempts, attempts) })}
           {t("Answers and marks per question are shown {value}.", { value: t(REVIEW_POLICY_LABELS[test.review_policy]).toLowerCase() })}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
+        {reopened && <p className="text-sm font-medium">{t("Your teacher has reopened this test for you: you can take it once more.")}</p>}
         {action && <div>{action}</div>}
         {attempts.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t("No attempts yet.")}</p>

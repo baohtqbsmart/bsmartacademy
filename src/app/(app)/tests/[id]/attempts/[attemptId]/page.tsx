@@ -5,9 +5,11 @@ import { notFound } from "next/navigation"
 import { z } from "zod"
 
 import { PageHeader } from "@/components/layout/page-header"
+import { ReopenButton } from "@/components/shared/reopen-button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
 import { routes, testPath } from "@/config/routes"
+import { setRetakeAction } from "@/features/tests/actions"
 import { AreaSummary } from "@/features/exams/components/area-summary"
 import { EssayMarker } from "@/features/exams/components/essay-marker"
 import { areaScores } from "@/features/exams/results"
@@ -15,9 +17,9 @@ import { attemptAreas, listWritingGrades } from "@/features/exams/server/exam-se
 import { markingStatus } from "@/features/exams/server/grading-service"
 import { AttemptReview } from "@/features/tests/components/attempt-review"
 import { LeaveNote } from "@/features/tests/components/test-status-badge"
-import { asResponse, lockedForLeaving, REVIEW_POLICY_LABELS } from "@/features/tests/questions"
+import { asResponse, lockedForLeaving, reopenedAttempt, REVIEW_POLICY_LABELS } from "@/features/tests/questions"
 import { getAttempt, getAttemptDetails } from "@/features/tests/server/attempt-service"
-import { getTest } from "@/features/tests/server/test-service"
+import { getTest, listAttempts } from "@/features/tests/server/test-service"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
 import { formatDateTime } from "@/lib/format"
@@ -53,9 +55,13 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
   }
 
   // The database decides what this viewer may see (review policy).
-  const [details, areas, grades] = await Promise.all([getAttemptDetails(db, attempt.id), attemptAreas(db, attempt.id), listWritingGrades(db, [attempt.id])])
+  const [details, areas, grades, attempts] = await Promise.all([
+    getAttemptDetails(db, attempt.id), attemptAreas(db, attempt.id), listWritingGrades(db, [attempt.id]),
+    listAttempts(db, test.id, attempt.student_id),
+  ])
   const reviewOpen = details.some((d) => d.review_open)
   const canGrade = can(user.permissions, "tests.write")
+  const canReopen = canGrade && (test.status === "published" || test.status === "closed") && attempts[0]?.id === attempt.id
   const total = Number(test.total_score)
   const justSubmitted = firstParam(await searchParams, "submitted") === "1"
   const toMark = details.filter((d) => d.needs_review && d.manual_score === null).length
@@ -72,7 +78,19 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
       <Link href={testPath(test.id, canGrade ? "results" : undefined)} className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
         <ArrowLeftIcon className="size-4" aria-hidden /> {test.title}
       </Link>
-      <PageHeader title={t("{value} · attempt {attempt_number}", { value: attempt.student?.full_name ?? "Attempt", attempt_number: attempt.attempt_number })} description={test.title} />
+      <PageHeader title={t("{value} · attempt {attempt_number}", { value: attempt.student?.full_name ?? "Attempt", attempt_number: attempt.attempt_number })}
+        description={test.title}
+        actions={
+          canReopen && (
+            <ReopenButton
+              student={attempt.student?.full_name ?? ""}
+              reopened={attempt.retake_allowed}
+              description={t("The student may take this test once more, even after it has closed. Earlier attempts are kept, and the best result counts.")}
+              action={setRetakeAction.bind(null, { attemptId: attempt.id, allowed: !attempt.retake_allowed })}
+            />
+          )
+        }
+      />
 
       {justSubmitted && (
         <Alert>
@@ -123,7 +141,7 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
         <Alert>
           <LockIcon />
           <AlertTitle>{t("Marks and answers are not shown yet")}</AlertTitle>
-          <AlertDescription>{t("Correct answers and marks per question are shown {value}.", { value: t(REVIEW_POLICY_LABELS[test.review_policy]).toLowerCase() })}</AlertDescription>
+          <AlertDescription>{reopenedAttempt(attempts) ? t("They are shown once the reopened attempt has been handed in.") : t("Correct answers and marks per question are shown {value}.", { value: t(REVIEW_POLICY_LABELS[test.review_policy]).toLowerCase() })}</AlertDescription>
         </Alert>
       )}
 

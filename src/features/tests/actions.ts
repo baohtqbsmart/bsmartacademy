@@ -9,6 +9,7 @@ import {
   attemptIdSchema,
   gradeAnswerSchema,
   moveTestQuestionSchema,
+  retakeSchema,
   saveAnswerSchema,
   screenEventSchema,
   spokenAnswerSchema,
@@ -23,6 +24,7 @@ import {
   recordSpokenAnswer,
   reportScreen,
   saveAnswer,
+  setRetake,
   startTest,
   submitAttempt,
 } from "@/features/tests/server/attempt-service"
@@ -116,6 +118,14 @@ export async function gradeAnswerAction(input: unknown) {
   return runAction(gradeAnswerSchema, input, async (data) => {
     await requirePermission("tests.write")
     await gradeAnswer(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function setRetakeAction(input: unknown) {
+  return runAction(retakeSchema, input, async ({ attemptId, allowed }) => {
+    await requirePermission("tests.write")
+    await setRetake(await createClient(), attemptId, allowed)
     refresh()
   })
 }

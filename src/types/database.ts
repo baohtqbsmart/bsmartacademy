@@ -2518,6 +2518,7 @@ export type Database = {
           opened_at: string | null
           away_since: string | null
           leave_count: number
+          retake_allowed: boolean
           raw_score: number | null
           raw_max: number | null
           score: number | null
@@ -3996,6 +3997,7 @@ export type Database = {
         Returns: undefined
       }
       return_grades: { Args: { target_assignment_id: string; target_submission_id?: string | null }; Returns: number }
+      set_test_retake: { Args: { target_attempt_id: string; allowed: boolean }; Returns: undefined }
       set_resubmission: { Args: { target_submission_id: string; allowed: boolean }; Returns: undefined }
       submission_auto_marks: {
         Args: { target_submission_id: string }

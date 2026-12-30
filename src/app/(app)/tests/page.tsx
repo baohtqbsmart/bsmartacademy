@@ -11,8 +11,8 @@ import { routes, testPath } from "@/config/routes"
 import { EnableMarking } from "@/features/exams/components/essay-marker"
 import { markingStatus } from "@/features/exams/server/grading-service"
 import { DeleteTestButton } from "@/features/tests/components/test-builder"
-import { TestStatusBadge } from "@/features/tests/components/test-status-badge"
-import { TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
+import { ReopenedNote, TestStatusBadge } from "@/features/tests/components/test-status-badge"
+import { attemptLimit, reopenedAttempt, TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
 import { listTestClasses, listTests, type TestListItem } from "@/features/tests/server/test-service"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
@@ -53,12 +53,15 @@ export default async function TestsPage({ searchParams }: PageProps<"/tests">) {
               header: "Attempts",
               cell: (t) => (
                 <span className="tabular-nums">
-                  {t.test_attempts.length} {isParent ? "" : tr("of {max_attempts}", { max_attempts: t.max_attempts })}
+                  {t.test_attempts.length} {isParent ? "" : tr("of {max_attempts}", { max_attempts: attemptLimit(t.max_attempts, t.test_attempts) })}
                 </span>
               ),
             },
             { header: "Best result", cell: (t) => <BestResult test={t} /> },
-            { header: "Status", cell: (t) => <TestStatusBadge status={t.status} /> },
+            {
+              header: "Status",
+              cell: (t) => (!isParent && reopenedAttempt(t.test_attempts) ? <ReopenedNote /> : <TestStatusBadge status={t.status} />),
+            },
           ]}
         />
       </>

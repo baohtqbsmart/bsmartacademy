@@ -8,6 +8,7 @@ import type { TFunction } from "@/i18n/translate"
  */
 const TITLE_PREFIXES = [
   "New assignment",
+  "Reopened",
   "Due soon",
   "Grade returned",
   "Test marked",
