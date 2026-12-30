@@ -56,6 +56,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "2mb",
     },
   },
+  // Files the PDF of a teacher's pay is made with, read at run time.
+  outputFileTracingIncludes: {
+    "/finance/teachers/preview/pdf": ["./src/assets/fonts/*.ttf", "./public/brand/logo-mark.png"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

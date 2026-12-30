@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs"
+
+import { jsPDF } from "jspdf"
 import { describe, expect, it } from "vitest"
 
-import { payMonths, payPreview, teacherMonth } from "@/features/finance/teacher-pay"
+import { payPreviewPdf, previewColumns } from "@/features/finance/pay-preview-pdf"
+import { payMonths, payPreview, teacherMonth, type PreviewStatus } from "@/features/finance/teacher-pay"
 
 const lines = [
   { teacherId: "a", month: "2026-11", amount: 3_000_000 },
@@ -49,6 +53,40 @@ describe("payPreview", () => {
   it("keeps classes apart and never leaves out a payment", () => {
     expect(classes.map((c) => [c.code, c.collected])).toEqual([["A12", 650], ["L8", 100], ["T9", 0]])
     expect(classes[2].rows[0].status).toBe("unpaid")
+  })
+})
+
+describe("the PDF for the teacher", () => {
+  const row = (student: string, collected: number, owed: number, status: PreviewStatus) => ({ studentId: student, student, payments: [], collected, owed, status })
+  const classes = [{ code: "A12", name: "", rows: [row("An", 450_000, 0, "paid"), row("Bình", 0, 450_000, "unpaid"), row("Chi", 0, 0, "free")], payers: 1, collected: 450_000, owed: 450_000 }]
+
+  it("has all students on one side and only the debtors on the other", () => {
+    const { students, debts } = previewColumns(classes)
+    expect(students.map((l) => l.label)).toEqual(["A12", "1. An", "2. Bình", "3. Chi", "Tổng đã thu"])
+    expect(students.map((l) => l.value).slice(2, 4)).toEqual(["Chưa đóng", "Học bổng"])
+    expect(debts.map((l) => l.label)).toEqual(["A12", "1. Bình", "Tổng còn nợ"])
+  })
+
+  it("has fonts with every Vietnamese letter", () => {
+    const letters = "ĂÂĐÊÔƠƯăâđêôơư₫·…−" + "aăâeêioôơuưy".split("").flatMap((v) => ["\u0300", "\u0301", "\u0303", "\u0309", "\u0323"].flatMap((tone) => [(v + tone).normalize("NFC"), (v + tone).toUpperCase().normalize("NFC")])).join("")
+    for (const file of ["BeVietnamPro_400Regular.ttf", "BeVietnamPro_700Bold.ttf"]) {
+      const doc = new jsPDF()
+      doc.addFileToVFS(file, readFileSync(`src/assets/fonts/${file}`, "base64"))
+      doc.addFont(file, "Test", "normal")
+      doc.setFont("Test", "normal")
+      const map = (doc.getFont() as unknown as { metadata: { cmap: { unicode: { codeMap: Record<number, number> } } } }).metadata.cmap.unicode.codeMap
+      expect([...letters].filter((letter) => !map[letter.codePointAt(0)!])).toEqual([])
+    }
+  })
+
+  it("is a PDF that goes on over several pages when needed", async () => {
+    const many = [{ ...classes[0], rows: Array.from({ length: 90 }, (_, i) => row(`Học sinh số ${i}`, 100_000, 0, "paid")) }]
+    const make = async (list: typeof classes) =>
+      Buffer.from(await payPreviewPdf({ teacher: "Nguyễn Thị Hướng", month: "2026-12", percent: 75, figures: teacherMonth("a", 75, "2026-12", lines, []), classes: list, printedOn: "30/12/2026" })).toString("latin1")
+    const pages = (pdf: string) => pdf.match(/\/Type \/Page\b(?!s)/g)?.length
+    const [short, long] = [await make(classes), await make(many)]
+    expect(short.startsWith("%PDF-")).toBe(true)
+    expect([pages(short), pages(long)]).toEqual([1, 3])
   })
 })
 

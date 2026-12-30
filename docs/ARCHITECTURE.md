@@ -1244,6 +1244,9 @@ matched in `features/exams/restore.ts`).
 which students paid in that month (with receipts), who has not, and the open invoices due by the end
 of the month. Payments come from `teacher_tuition_lines`, so the total is always the one the pay is
 worked out from; the rest comes from `monthly_tuition` and `invoice_balances` (`loadPayPreview`,
-`payPreview`). The month's pay is recorded from this page.
+`payPreview`). The month's pay is recorded from this page. Two
+columns: all students of the month with what they paid, and tuition still owed. `preview/pdf` gives
+the same for one teacher as a PDF (`pay-preview-pdf.ts`, jsPDF with Be Vietnam Pro, SIL Open Font
+License, in `src/assets/fonts`).
 
 **Tests:** `src/features/finance/teacher-pay.test.ts`.
