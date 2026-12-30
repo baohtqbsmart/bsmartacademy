@@ -98,6 +98,10 @@ export function TestForm({ testId, defaultValues, classes, started, classLocked,
             />
             <CheckboxField control={control} name="shuffleQuestions" label={t("Randomise the order of questions for each attempt")} disabled={started} />
             <CheckboxField control={control} name="shuffleOptions" label={t("Randomise the order of options and matching answers")} disabled={started} />
+            <div className="grid gap-1 sm:col-span-2">
+              <CheckboxField control={control} name="leaveGuard" label={t("Warn students who leave the test screen; lock and hand in the test the second time")} />
+              <p className="text-muted-foreground text-xs">{t("Not used for tests with a spoken answer, because recording may need another app.")}</p>
+            </div>
           </CardContent>
         </Card>
         <div className="flex gap-2">
@@ -118,7 +122,7 @@ function CheckboxField({
   disabled,
 }: {
   control: Control<TestFormInput, unknown, TestFormOutput>
-  name: "shuffleQuestions" | "shuffleOptions"
+  name: "shuffleQuestions" | "shuffleOptions" | "leaveGuard"
   label: string
   disabled?: boolean
 }) {

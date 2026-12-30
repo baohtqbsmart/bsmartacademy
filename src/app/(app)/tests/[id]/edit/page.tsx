@@ -49,6 +49,7 @@ export default async function EditTestPage({ params }: PageProps<"/tests/[id]/ed
           shuffleQuestions: test.shuffle_questions,
           shuffleOptions: test.shuffle_options,
           totalScore: String(Number(test.total_score)),
+          leaveGuard: test.leave_guard,
           reviewPolicy: test.review_policy,
         }}
       />

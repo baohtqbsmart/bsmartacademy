@@ -1,7 +1,7 @@
-import { ArchiveIcon, FilePenLineIcon, LockIcon, SendIcon, type LucideIcon } from "lucide-react"
+import { ArchiveIcon, FilePenLineIcon, LockIcon, SendIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import { TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
+import { lockedForLeaving, TEST_STATUS_LABELS, type TestStatus } from "@/features/tests/questions"
 import { cn } from "@/lib/utils"
 import { getT } from "@/i18n/server"
 
@@ -19,6 +19,18 @@ export async function TestStatusBadge({ status }: { status: TestStatus }) {
     <Badge variant="outline" className={cn("gap-1", className)}>
       <Icon className="size-3" aria-hidden />
       {t(TEST_STATUS_LABELS[status])}
+    </Badge>
+  )
+}
+
+/** "Left the test screen once" / "Locked", for students, parents and teachers alike. */
+export async function LeaveNote({ attempt }: { attempt: { leave_count: number; auto_submitted: boolean } }) {
+  const t = await getT()
+  if (attempt.leave_count === 0) return null
+  return (
+    <Badge variant="outline" className="gap-1 text-[#b02a2a] dark:text-[#ef7b7b]">
+      {lockedForLeaving(attempt) ? <LockIcon className="size-3" aria-hidden /> : <TriangleAlertIcon className="size-3" aria-hidden />}
+      {lockedForLeaving(attempt) ? t("Locked: left the screen twice") : t("Left the screen once")}
     </Badge>
   )
 }

@@ -56,6 +56,8 @@ export default async function TakeTestPage({ params }: PageProps<"/tests/[id]/ta
         optionOrders={attempt.option_orders}
         questions={ordered}
         sections={sections.map((s) => ({ id: s.id, title: s.title, instructions: s.instructions, passage: s.passage, audioUrl: s.audioUrl, imageUrl: s.imageUrl }))}
+        leaveGuard={test.leave_guard && !questions.some((q) => q.question_type === "speaking")}
+        initialLeaves={attempt.leave_count}
         initialResponses={responses}
       />
     </>

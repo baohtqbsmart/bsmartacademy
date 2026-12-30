@@ -1,6 +1,7 @@
 import "server-only"
 
 import { discardUpload, verifyUpload } from "@/features/assignments/server/file-service"
+import type { ScreenEvent } from "@/features/tests/schemas"
 import { AppError, fromPostgrestError } from "@/lib/errors"
 import { BUCKETS, createSignedUrl } from "@/lib/storage"
 import type { DbClient } from "@/lib/supabase/types"
@@ -17,7 +18,7 @@ export async function getAttempt(db: DbClient, attemptId: string) {
   const { data, error } = await db
     .from("test_attempts")
     .select(
-      "id, test_id, student_id, attempt_number, status, question_order, option_orders, started_at, deadline_at, submitted_at, auto_submitted, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
+      "id, test_id, student_id, attempt_number, status, question_order, option_orders, started_at, deadline_at, submitted_at, auto_submitted, leave_count, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
     )
     .eq("id", attemptId)
     .maybeSingle()
@@ -89,6 +90,12 @@ export async function recordSpokenAnswer(
     await discardUpload(db, input.objectPath)
     throw error
   }
+}
+
+export async function reportScreen(db: DbClient, attemptId: string, event: ScreenEvent) {
+  const { data, error } = await db.rpc("report_test_screen", { target_attempt_id: attemptId, event }).single()
+  if (error) throw fromPostgrestError(error)
+  return data
 }
 
 export async function submitAttempt(db: DbClient, attemptId: string) {

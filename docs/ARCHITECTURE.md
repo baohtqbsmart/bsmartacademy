@@ -1175,3 +1175,17 @@ roles and in the audit log. **A new table with such a reference must call
 `private.hide_sample_rows('table')` in its migration**; a test checks it.
 
 **Tests:** `tests/db/sample-accounts.test.ts`.
+
+## 44. Leaving the test screen
+
+While a student takes a test, `use-leave-guard.ts` reports to `report_test_screen` when the page is
+hidden (another tab or app, the window minimised, the screen locked), and when it is opened again
+after being closed or left for another page. The database counts (`test_attempts.leave_count`):
+the first absence brings a warning, the second hands the attempt in, with the answers saved so far.
+Reloading the page is not counted, one absence counts once (`away_since`), and a wake lock keeps a
+phone from dimming while the student reads. Teachers switch it off per test (`tests.leave_guard`);
+tests with a spoken answer are never watched, because recording may need another app. Results and
+the attempt page show the count. Another window beside a test that stays visible is not noticed:
+a browser reports only that the page is hidden. Assignments (homework) are not watched.
+
+**Tests:** `tests/db/leave-guard.test.ts`.

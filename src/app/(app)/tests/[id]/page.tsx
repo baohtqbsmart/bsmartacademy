@@ -23,10 +23,11 @@ import { closeExpiredAttemptsAction, startTestAction } from "@/features/tests/ac
 import { QuestionPreview } from "@/features/tests/components/question-preview"
 import { ScoreDistributionChart } from "@/features/tests/components/score-chart"
 import { QuestionPicker, TestLifecycle, TestQuestionControls } from "@/features/tests/components/test-builder"
-import { AttemptStatusText, TestStatusBadge } from "@/features/tests/components/test-status-badge"
+import { AttemptStatusText, LeaveNote, TestStatusBadge } from "@/features/tests/components/test-status-badge"
 import {
   bestAttempts,
   CEFR_LABELS,
+  lockedForLeaving,
   QUESTION_TYPE_LABELS,
   REVIEW_POLICY_LABELS,
   scoreDistribution,
@@ -131,6 +132,7 @@ async function Settings({ test }: { test: TestDetail }) {
     ["Attempts", String(test.max_attempts)],
     ["Total score", String(Number(test.total_score))],
     ["Order", [test.shuffle_questions && t("questions shuffled"), test.shuffle_options && t("options shuffled")].filter(Boolean).join(", ") || t("Fixed")],
+    ["Leaving the test screen", test.leave_guard ? t("Warned once, then locked") : t("Not watched")],
     ["Answers shown", t(REVIEW_POLICY_LABELS[test.review_policy])],
     ...(test.scheme ? [["Marking scheme", [t(SCHEME_LABELS[test.scheme]), test.scheme_level && CEFR_LABELS[test.scheme_level]].filter(Boolean).join(" · ")]] : []),
     ["Set by", test.created_by_name || "—"],
@@ -314,8 +316,9 @@ async function ResultsView({ test, isEditor }: { test: TestDetail; isEditor: boo
                       <AttemptStatusText status={a.status} score={a.score} total={test.total_score} />
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {a.submitted_at ? formatDateTime(a.submitted_at) : t("started {dateTime}", { dateTime: formatDateTime(a.started_at) })}
-                        {a.auto_submitted && t(" · handed in automatically")}
+                        {a.auto_submitted && !lockedForLeaving(a) && t(" · handed in automatically")}
                       </span>
+                      <LeaveNote attempt={a} />
                     </li>
                   ))}
                 </ul>
@@ -422,6 +425,7 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
   const notYet = test.available_from !== null && new Date(test.available_from) > now
   const over = test.status !== "published" || (test.available_until !== null && new Date(test.available_until) <= now)
   const mine = attempts.length
+  const leaveRule = test.leave_guard ? `${t("Stay on the test screen: opening another tab or app is recorded, and the second time the test is locked and handed in.")} ` : ""
 
   let action: React.ReactNode = null
   if (isStudent) {
@@ -446,8 +450,8 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
           title={mine === 0 ? t("Start the test?") : t("Start attempt {value}?", { value: mine + 1 })}
           description={
             test.time_limit_minutes
-              ? t("You will have {time_limit_minutes} minutes. The timer keeps running if you leave the page.", { time_limit_minutes: test.time_limit_minutes })
-              : t("Your answers are saved as you go; submit when you are done.")
+              ? leaveRule + t("You will have {time_limit_minutes} minutes. The timer keeps running if you leave the page.", { time_limit_minutes: test.time_limit_minutes })
+              : leaveRule + t("Your answers are saved as you go; submit when you are done.")
           }
           confirmLabel={t("Start")}
           successMessage={t("Good luck!")}
@@ -486,6 +490,7 @@ async function FamilyView({ test, isStudent }: { test: TestDetail; isStudent: bo
                 )}
                 <AttemptStatusText status={a.status} score={a.score} total={test.total_score} />
                 {a.submitted_at && <span className="text-muted-foreground tabular-nums">{formatDateTime(a.submitted_at)}</span>}
+                <LeaveNote attempt={a} />
               </li>
             ))}
           </ul>

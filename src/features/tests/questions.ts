@@ -276,3 +276,8 @@ export function scoreDistribution(scores: number[], total: number) {
   }
   return bands
 }
+
+/** Handed in by the leave guard (it acts on the second time) rather than by the clock. */
+export function lockedForLeaving(attempt: { leave_count: number; auto_submitted: boolean }) {
+  return attempt.auto_submitted && attempt.leave_count >= 2
+}

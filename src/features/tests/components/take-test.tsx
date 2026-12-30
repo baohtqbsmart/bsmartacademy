@@ -23,6 +23,7 @@ import { FileUploader } from "@/features/assignments/components/file-uploader"
 import { ExamText } from "@/features/exams/components/exam-text"
 import { SectionView, type SectionData } from "@/features/exams/components/section-view"
 import { saveAnswerAction, submitAttemptAction } from "@/features/tests/actions"
+import { useLeaveGuard } from "@/features/tests/components/use-leave-guard"
 import {
   asContent,
   isAnswered,
@@ -53,12 +54,15 @@ type TakeTestProps = {
   optionOrders: Json
   questions: TakeQuestion[]
   sections?: SectionData[]
+  /** Leaving the screen is recorded; the second time the attempt is handed in. */
+  leaveGuard: boolean
+  initialLeaves: number
   initialResponses: Record<string, Json | null>
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error"
 
-export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrders, questions, sections = [], initialResponses }: TakeTestProps) {
+export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrders, questions, sections = [], leaveGuard, initialLeaves, initialResponses }: TakeTestProps) {
   const t = useT()
   const [responses, setResponses] = useState<Record<string, Response>>(
     () => Object.fromEntries(Object.entries(initialResponses).map(([id, r]) => [id, (r ?? {}) as Response]))
@@ -94,20 +98,27 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
     timers.current[questionId] = setTimeout(() => void persist(questionId), 700)
   }
 
+  const flush = useCallback(async () => {
+    let saved = true
+    for (const id of Object.keys(pending.current)) {
+      clearTimeout(timers.current[id])
+      saved = (await persist(id)) && saved
+    }
+    return saved
+  }, [persist])
+
+  const guard = useLeaveGuard({ enabled: leaveGuard, testId, attemptId, initialLeaves, flush })
+
   const handIn = useCallback((timeIsUp: boolean) => {
     setError(null)
     startSubmit(async () => {
-      let saved = true
-      for (const id of Object.keys(pending.current)) {
-        clearTimeout(timers.current[id])
-        saved = (await persist(id)) && saved
-      }
+      const saved = await flush()
       // Never hand in without the student's answers while there is time to try again.
       if (!saved && !timeIsUp) return
       const result = await submitAttemptAction({ attemptId, testId })
       if (result && !result.ok) setError(result.error.message)
     })
-  }, [attemptId, testId, persist])
+  }, [attemptId, testId, flush])
 
   // Countdown; hands the attempt in when time runs out.
   const timeLeft = useTimeLeft(deadline)
@@ -136,6 +147,28 @@ export function TakeTest({ testId, attemptId, attemptNumber, deadline, optionOrd
           </span>
         )}
       </div>
+
+      {leaveGuard && (
+        <p className={`flex items-start gap-2 text-sm ${guard.leaves > 0 ? "font-medium text-[#b02a2a] dark:text-[#ef7b7b]" : "text-muted-foreground"}`}>
+          <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {guard.leaves > 0
+            ? t("You have left the test screen once. The next time, the test is locked and handed in.")
+            : t("Stay on the test screen: opening another tab or app is recorded, and the second time the test is locked and handed in.")}
+        </p>
+      )}
+      <AlertDialog open={guard.warning} onOpenChange={(open) => !open && guard.dismiss()}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("You left the test screen")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("This has been recorded and your teacher can see it. If you leave once more, the test is locked and handed in straight away.")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>{t("I understand, continue")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <nav aria-label={t("Questions")} className="flex flex-wrap gap-1">
         {questions.map((q, i) => (

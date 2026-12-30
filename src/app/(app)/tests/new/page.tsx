@@ -37,6 +37,7 @@ export default async function NewTestPage({ searchParams }: PageProps<"/tests/ne
           shuffleQuestions: true,
           shuffleOptions: true,
           totalScore: "10",
+          leaveGuard: true,
           reviewPolicy: "after_last_attempt",
         }}
       />

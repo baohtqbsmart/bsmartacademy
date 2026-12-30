@@ -33,6 +33,7 @@ export const testSchema = z
       .transform(Number),
     shuffleQuestions: z.boolean(),
     shuffleOptions: z.boolean(),
+    leaveGuard: z.boolean(),
     totalScore: decimal("Total score", 1000),
     reviewPolicy: z.enum(REVIEW_POLICIES),
   })
@@ -78,6 +79,8 @@ export const responseSchema = z.union([
 
 export const saveAnswerSchema = z.object({ attemptId: z.uuid(), questionId: z.uuid(), response: responseSchema })
 export const attemptIdSchema = z.object({ attemptId: z.uuid() })
+export const screenEventSchema = attemptIdSchema.extend({ event: z.enum(["opened", "reloaded", "left", "returned"]) })
+export type ScreenEvent = z.output<typeof screenEventSchema>["event"]
 export const spokenAnswerSchema = z.object({
   attemptId: z.uuid(),
   questionId: z.uuid(),

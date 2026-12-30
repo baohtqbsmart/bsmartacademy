@@ -14,7 +14,8 @@ import { areaScores } from "@/features/exams/results"
 import { attemptAreas, listWritingGrades } from "@/features/exams/server/exam-service"
 import { markingStatus } from "@/features/exams/server/grading-service"
 import { AttemptReview } from "@/features/tests/components/attempt-review"
-import { asResponse, REVIEW_POLICY_LABELS } from "@/features/tests/questions"
+import { LeaveNote } from "@/features/tests/components/test-status-badge"
+import { asResponse, lockedForLeaving, REVIEW_POLICY_LABELS } from "@/features/tests/questions"
 import { getAttempt, getAttemptDetails } from "@/features/tests/server/attempt-service"
 import { getTest } from "@/features/tests/server/test-service"
 import { can } from "@/lib/auth/permissions"
@@ -83,6 +84,14 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
         </Alert>
       )}
 
+      {lockedForLeaving(attempt) && (
+        <Alert>
+          <LockIcon />
+          <AlertTitle>{t("The test was locked and handed in")}</AlertTitle>
+          <AlertDescription>{t("The test screen was left twice. The answers saved until then have been handed in.")}</AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardContent className="grid gap-4 sm:grid-cols-4">
           <Fact label={t("Result")}>
@@ -99,7 +108,8 @@ export default async function AttemptPage({ params, searchParams }: PageProps<"/
           )}
           <Fact label={t("Handed in")}>
             {formatDateTime(attempt.submitted_at)}
-            {attempt.auto_submitted && t(" (time ran out)")}
+            {attempt.auto_submitted && (lockedForLeaving(attempt) ? t(" (locked: left the test screen twice)") : t(" (time ran out)"))}
+            {!lockedForLeaving(attempt) && <LeaveNote attempt={attempt} />}
           </Fact>
           <Fact label={t("Started")}>{formatDateTime(attempt.started_at)}</Fact>
         </CardContent>

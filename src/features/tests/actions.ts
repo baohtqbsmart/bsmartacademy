@@ -10,6 +10,7 @@ import {
   gradeAnswerSchema,
   moveTestQuestionSchema,
   saveAnswerSchema,
+  screenEventSchema,
   spokenAnswerSchema,
   testIdSchema,
   testLifecycleSchema,
@@ -20,6 +21,7 @@ import {
 import {
   gradeAnswer,
   recordSpokenAnswer,
+  reportScreen,
   saveAnswer,
   startTest,
   submitAttempt,
@@ -132,6 +134,14 @@ export async function saveAnswerAction(input: unknown) {
   return runAction(saveAnswerSchema, input, async ({ attemptId, questionId, response }) => {
     await requirePermission("test_attempts.write")
     await saveAnswer(await createClient(), { attemptId, questionId, response })
+  })
+}
+
+/** The test screen was opened, left or returned to; the database counts and may hand the attempt in. */
+export async function reportScreenAction(input: unknown) {
+  return runAction(screenEventSchema, input, async ({ attemptId, event }) => {
+    await requirePermission("test_attempts.write")
+    return reportScreen(await createClient(), attemptId, event)
   })
 }
 

@@ -38,7 +38,7 @@ export async function getTest(db: DbClient, testId: string) {
     .from("tests")
     .select(
       `id, class_id, title, description, instructions, status, available_from, available_until, time_limit_minutes, max_attempts,
-       shuffle_questions, shuffle_options, total_score, review_policy, scheme, scheme_level, published_at, closed_at, archived_at, created_by_name, unit_id,
+       shuffle_questions, shuffle_options, leave_guard, total_score, review_policy, scheme, scheme_level, published_at, closed_at, archived_at, created_by_name, unit_id,
        class:classes(id, name, status, course:courses(id, name))`
     )
     .eq("id", testId)
@@ -93,6 +93,7 @@ function toRow(input: TestFormOutput) {
     max_attempts: input.maxAttempts,
     shuffle_questions: input.shuffleQuestions,
     shuffle_options: input.shuffleOptions,
+    leave_guard: input.leaveGuard,
     total_score: input.totalScore,
     review_policy: input.reviewPolicy,
   }
@@ -157,7 +158,7 @@ export async function listAttempts(db: DbClient, testId: string, studentId?: str
   let query = db
     .from("test_attempts")
     .select(
-      "id, student_id, attempt_number, status, started_at, deadline_at, submitted_at, auto_submitted, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
+      "id, student_id, attempt_number, status, started_at, deadline_at, submitted_at, auto_submitted, leave_count, raw_score, raw_max, score, graded_at, student:students(id, full_name, student_code)"
     )
     .eq("test_id", testId)
     .order("student_id")

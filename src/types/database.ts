@@ -2327,6 +2327,7 @@ export type Database = {
           max_attempts: number
           shuffle_questions: boolean
           shuffle_options: boolean
+          leave_guard: boolean
           total_score: number
           review_policy: Database["public"]["Enums"]["test_review_policy"]
           scheme: Database["public"]["Enums"]["exam_scheme"] | null
@@ -2351,6 +2352,7 @@ export type Database = {
           max_attempts?: number
           shuffle_questions?: boolean
           shuffle_options?: boolean
+          leave_guard?: boolean
           total_score?: number
           review_policy?: Database["public"]["Enums"]["test_review_policy"]
         }
@@ -2367,6 +2369,7 @@ export type Database = {
           max_attempts?: number
           shuffle_questions?: boolean
           shuffle_options?: boolean
+          leave_guard?: boolean
           total_score?: number
           review_policy?: Database["public"]["Enums"]["test_review_policy"]
         }
@@ -2476,6 +2479,9 @@ export type Database = {
           deadline_at: string | null
           submitted_at: string | null
           auto_submitted: boolean
+          opened_at: string | null
+          away_since: string | null
+          leave_count: number
           raw_score: number | null
           raw_max: number | null
           score: number | null
@@ -3695,6 +3701,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      report_test_screen: { Args: { target_attempt_id: string; event: string }; Returns: { leaves: number; closed: boolean }[] }
       sample_accounts: { Args: Record<string, never>; Returns: { account_kind: string; login_name: string }[] }
       issue_sample_accounts: {
         Args: Record<string, never>
