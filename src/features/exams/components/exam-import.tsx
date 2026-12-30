@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { testPath } from "@/config/routes"
 import { createExamAction, setExamMediaAction } from "@/features/exams/actions"
+import { MarkupTextarea } from "@/features/exams/components/markup-textarea"
 import { FIELD, QuestionEditor } from "@/features/exams/components/question-editor"
 import {
   problemOf,
@@ -42,6 +43,7 @@ const NOTES: Record<FileNote, string> = {
   unreadable_images: "Some pictures or old-style equations (MathType) in the file cannot be read. Look for questions with missing parts and type them in.",
   pdf_images: "Pictures inside a PDF are not taken over. Use the Word file if questions need them, or add the picture to the question.",
   pdf_underline: "A PDF does not tell which letters are underlined. For pronunciation questions, use the Word file or put <u> and </u> around the letters.",
+  pdf_reading: "A PDF does not tell which words are underlined, and paragraphs are worked out from the page. Check the reading texts, or use the Word file.",
 }
 
 export function ExamImport({ classes, defaultClassId, aiMarking }: { classes: ClassOption[]; defaultClassId: string; aiMarking: boolean }) {
@@ -84,7 +86,7 @@ export function ExamImport({ classes, defaultClassId, aiMarking }: { classes: Cl
       }
       setDraft(withPoints(parsed, scheme, level, isMaths(className)))
       setImages(read.images)
-      setNotes(read.notes.filter((n) => n !== "pdf_underline" || parsed.sections.some((s) => s.questions.some((q) => q.area === "pronunciation"))))
+      setNotes(read.notes.filter((n) => n !== "pdf_reading" || parsed.sections.some((s) => s.passage)).filter((n) => n !== "pdf_underline" || parsed.sections.some((s) => s.questions.some((q) => q.area === "pronunciation"))))
       setRecordings({})
       setFileName(file.name)
       setTitle(parsed.title.slice(0, 200) || file.name.replace(/\.[^.]+$/, "").slice(0, 200))
@@ -335,7 +337,7 @@ export function ExamImport({ classes, defaultClassId, aiMarking }: { classes: Cl
                   <div className="grid gap-3 py-3">
                     <Input aria-label={t("Title of the part")} value={section.title} maxLength={300} onChange={(e) => updateSection(section.id, { title: e.target.value })} />
                     <Textarea aria-label={t("Instructions")} rows={2} maxLength={5000} value={section.instructions} onChange={(e) => updateSection(section.id, { instructions: e.target.value })} />
-                    <Textarea aria-label={t("Reading text")} placeholder={t("Reading text")} rows={section.passage ? 8 : 2} maxLength={30000} value={section.passage} onChange={(e) => updateSection(section.id, { passage: e.target.value })} />
+                    <MarkupTextarea aria-label={t("Reading text")} placeholder={t("Reading text")} rows={section.passage ? 8 : 2} maxLength={30000} value={section.passage} onChange={(e) => updateSection(section.id, { passage: e.target.value })} />
                   </div>
                 </details>
                 {(section.needsAudio || recordings[section.id]) && (

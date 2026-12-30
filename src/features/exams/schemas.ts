@@ -63,5 +63,11 @@ export const examMediaSchema = z.object({
   fileName: z.string().min(1).max(255),
 })
 
+export const restoreFormatSchema = z.object({
+  testId: z.uuid(),
+  sections: z.array(z.object({ id: z.uuid(), passage: text(30000) })).max(40),
+  questions: z.array(z.object({ id: z.uuid(), prompt: text(10000).min(1), content: z.record(z.string(), z.json()) })).max(500),
+})
+
 export const deleteTestSchema = z.object({ testId: z.uuid(), attempts: z.number().int().min(0) })
 export const essaySchema = z.object({ attemptId: z.uuid(), questionId: z.uuid() })

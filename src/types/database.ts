@@ -3997,6 +3997,7 @@ export type Database = {
         Returns: undefined
       }
       return_grades: { Args: { target_assignment_id: string; target_submission_id?: string | null }; Returns: number }
+      restore_test_format: { Args: { target_test_id: string; sections: Json; questions: Json }; Returns: number }
       set_test_retake: { Args: { target_attempt_id: string; allowed: boolean }; Returns: undefined }
       set_resubmission: { Args: { target_submission_id: string; allowed: boolean }; Returns: undefined }
       submission_auto_marks: {

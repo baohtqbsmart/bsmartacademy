@@ -47,8 +47,10 @@ export default async function TakeTestPage({ params }: PageProps<"/tests/[id]/ta
 
   return (
     <>
-      <PageHeader title={test.title} description={test.instructions ?? undefined} />
+      <PageHeader title={test.title} />
       <TakeTest
+        title={test.title}
+        instructions={test.instructions}
         testId={test.id}
         attemptId={attempt.id}
         attemptNumber={attempt.attempt_number}

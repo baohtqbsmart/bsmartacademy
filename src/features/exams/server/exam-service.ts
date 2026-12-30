@@ -3,7 +3,7 @@ import "server-only"
 import type { z } from "zod"
 
 import { discardUpload, verifyUpload } from "@/features/assignments/server/file-service"
-import type { CreateExam, examMediaSchema } from "@/features/exams/schemas"
+import type { CreateExam, examMediaSchema, restoreFormatSchema } from "@/features/exams/schemas"
 import { getT } from "@/i18n/server"
 import { AppError, fromPostgrestError } from "@/lib/errors"
 import { BUCKETS, createSignedUrl } from "@/lib/storage"
@@ -57,6 +57,17 @@ export async function setExamMedia(db: DbClient, input: z.output<typeof examMedi
     await discardUpload(db, input.objectPath)
     throw error
   }
+}
+
+/** Puts formatting back; the database refuses any other change to a published test. */
+export async function restoreTestFormat(db: DbClient, input: z.output<typeof restoreFormatSchema>) {
+  const { data, error } = await db.rpc("restore_test_format", {
+    target_test_id: input.testId,
+    sections: input.sections as unknown as Json,
+    questions: input.questions as unknown as Json,
+  })
+  if (error) throw fromPostgrestError(error)
+  if (data === 0) throw new AppError("NOT_FOUND", "Test not found, or you may not change it.")
 }
 
 /** A test's parts (RLS: like its questions), with links to recordings and pictures. */

@@ -7,7 +7,7 @@ import {
   type ExamSection,
   type ExamType,
 } from "@/features/exams/exam"
-import { BOLD, COLOUR, isMarked, join, plainText, slice, takeImages, toMarkup, trim, UNDERLINE, type Block, type Rich } from "@/features/exams/rich"
+import { BOLD, COLOUR, FORMATS, isMarked, ITALIC, join, plainText, slice, takeImages, toMarkup, trim, UNDERLINE, unmark, type Block, type Rich } from "@/features/exams/rich"
 
 /**
  * Splits an exam file into parts and questions, and finds the answers: in an
@@ -33,6 +33,8 @@ const KEY_HEADING = /^[-–*_=\s]*(?:bảng\s+|phần\s+)?(?:đáp án|hướng 
 const INLINE_KEY = /^(?:đáp án(?:\s+đúng)?|answer|key|correct answer|đ\/a|đa)\s*(?:là\s*)?[:.\-–]\s*(.+)$/iu
 const EXPLANATION = /^(?:lời giải(?: chi tiết)?|giải thích|hướng dẫn giải|giải|explanation|tạm dịch|dịch nghĩa)\s*[:.]\s*(.*)$/iu
 const CHOSEN = /(?:^|[^\p{L}])(?:chọn|đáp án(?: đúng)?(?: là)?|answer is)\s*:?\s*([A-H])(?![\p{L}\p{N}])/iu
+
+const THE_END = /^[-–—_*=.\s]*(?:the end|hết)[-–—_*=.\s]*$/iu
 
 const GAP = /_{2,}|\.{4,}|…{2,}|(?:\.\s){4,}|…\.+/g
 const NUMBERED_GAP = /\((\d{1,3})\)\s*(?:_{2,}|\.{3,}|…+)(?:[_.…\s]*[_.…])?/g
@@ -300,9 +302,16 @@ function splitSections(lines: Rich[]): { header: Rich[]; sections: RawSection[] 
     const m = /^([A-H])\s*[.):]\s+/.exec(text)
     if (!m || !INSTRUCTION.test(text.slice(m[0].length))) return false
     const { section, question } = at
-    if (!question || optionsSeen() >= 3) return true
-    if (m[1] !== "A") return !question.lines.some((l) => /(?:^|\s)A\s*[.)]/.test(l.text))
+    if (!question) return true
+    const seen = optionsSeen()
     const others = section?.questions.filter((q) => q !== question) ?? []
+    // "D. Listening to songs…" after A, B and C is an option, unless every question here has three.
+    if (seen === m[1].charCodeAt(0) - 65) {
+      const sizes = others.map((q) => findChain(join(q.lines, "\n"))?.parts.length ?? 0)
+      if (sizes.length < 2 || sizes.some((n) => n !== seen)) return false
+    }
+    if (seen >= 3) return true
+    if (m[1] !== "A") return !question.lines.some((l) => /(?:^|\s)A\s*[.)]/.test(l.text))
     return others.length > 0 && others.every((q) => !findChain(join(q.lines, "\n")))
   }
 
@@ -350,7 +359,21 @@ function splitSections(lines: Rich[]): { header: Rich[]; sections: RawSection[] 
   return { header, sections }
 }
 
+/** Bold and italics in a question ("the word **they**"), unless the whole question is printed that way. */
+function questionMarkup(r: Rich): string {
+  let keep = UNDERLINE
+  for (const mark of [BOLD, ITALIC]) if (!isMarked(r, mark)) keep |= mark
+  return toMarkup(unmark(unmark(r, NUMBERED_GAP), GAP), keep)
+}
+
 const gaps = (text: string) => text.replace(NUMBERED_GAP, "($1) ___").replace(GAP, "___").replace(/___(?:\s*___)+/g, "___")
+
+/** A reading text with its lines and formatting; formatting that covers all of it says nothing. */
+function passageMarkup(r: Rich): string {
+  let keep = FORMATS
+  for (const mark of [BOLD, ITALIC, UNDERLINE]) if (isMarked(r, mark)) keep &= ~mark
+  return gaps(toMarkup(unmark(unmark(r, NUMBERED_GAP), GAP), keep))
+}
 
 function wordLimits(text: string): [number | null, number | null] {
   const range = /(\d{2,3})\s*(?:-|–|to|đến)\s*(\d{2,3})\s*(?:words|từ)/iu.exec(text)
@@ -447,7 +470,7 @@ function buildQuestion(raw: RawQuestion, info: SectionInfo, keyText: string | un
   const chain = upper ?? (lowerIsChoice ? statements : null)
   if (chain) {
     q.type = "multiple_choice"
-    q.prompt = gaps(toMarkup(slice(body, 0, chain.start))) || (info.passage ? `(${raw.number}) ___` : info.text ? "" : `(${raw.number})`)
+    q.prompt = gaps(questionMarkup(slice(body, 0, chain.start))) || (info.passage ? `(${raw.number}) ___` : info.text ? "" : `(${raw.number})`)
     q.options = chain.parts.map((p) => toMarkup(p.body))
     const fromKey = answer ? letters(lowerIsChoice ? answer.toUpperCase() : answer).filter((i) => i < q.options.length) : []
     q.correct = fromKey.length > 0 ? fromKey : markedOptions(chain.parts, true)
@@ -543,7 +566,7 @@ export function parseExam(blocks: Block[]): ExamDraft {
     if (inKey) keys.line(takeImages(block.line).text.text)
     else {
       if (PREFIXED.test(text) || PLAIN.test(text)) questions++
-      if (text.trim()) lines.push(block.line)
+      if (text.trim() && !THE_END.test(text)) lines.push(block.line)
     }
   }
 
@@ -562,7 +585,7 @@ export function parseExam(blocks: Block[]): ExamDraft {
       })
     const heading = clean(part.heading)
     const body = clean(part.body)
-    const [first = "", ...rest] = heading.map(toMarkup)
+    const [first = "", ...rest] = heading.map((l) => toMarkup(l))
     const splitAt = first.length > 140 ? first.search(/[.:]\s/) : -1
     let title = splitAt > 0 && splitAt < 140 ? first.slice(0, splitAt + 1) : first.length > 140 ? "" : first
     const instructions = [...(title === first ? [] : [first.slice(title.length).trim()]), ...rest]
@@ -570,11 +593,12 @@ export function parseExam(blocks: Block[]): ExamDraft {
     const bodyRich = join(body, "\n")
     const sharedChain = part.questions.length > 0 && !part.questions.some((q) => findChain(join(q.lines, "\n"))) ? findChain(bodyRich) : null
     const shared = sharedChain && sharedChain.parts.length >= 3 && sharedChain.parts.every((p) => p.body.text) ? sharedChain.parts.map((p) => toMarkup(p.body)) : []
-    const bodyText = toMarkup(shared.length > 0 ? slice(bodyRich, 0, sharedChain!.start) : bodyRich)
+    const bodyOnly = shared.length > 0 ? slice(bodyRich, 0, sharedChain!.start) : bodyRich
+    const bodyText = toMarkup(bodyOnly)
     const headingText = plainText([title, ...instructions].join(" "))
     const isPassage = bodyText.length > 160 || bodyText.search(NUMBERED_GAP) >= 0
     if (!isPassage && bodyText) instructions.push(bodyText)
-    const info: SectionInfo = { text: isPassage ? headingText : `${headingText} ${plainText(bodyText)}`, passage: isPassage ? gaps(bodyText) : "", shared }
+    const info: SectionInfo = { text: isPassage ? headingText : `${headingText} ${plainText(bodyText)}`, passage: isPassage ? passageMarkup(bodyOnly) : "", shared }
 
     let list = part.questions.map((q) => buildQuestion(q, info, lookUp(keys, q, groups)))
     if (list.length === 0) {
@@ -605,7 +629,7 @@ export function parseExam(blocks: Block[]): ExamDraft {
     }
     if (list.length === 0) continue
     for (const q of list) {
-      q.area = areaOf(info.text, q.prompt, q.type, Boolean(info.passage))
+      q.area = areaOf(info.text, plainText(q.prompt), q.type, Boolean(info.passage))
       // "Choose the word whose underlined part…" questions have only options.
       if (!q.prompt) q.prompt = instructions.at(-1)?.slice(0, 300) || title || `(${q.number})`
       if (q.prompt === "…" && q.type === "error_correction") q.prompt = instructions.at(-1)?.slice(0, 300) || title || "…"
@@ -614,7 +638,7 @@ export function parseExam(blocks: Block[]): ExamDraft {
       id: newId(),
       title: plainText(title),
       instructions: instructions.join("\n").slice(0, 5000),
-      passage: info.passage.slice(0, 30000),
+      passage: info.passage.length > 30000 ? plainText(info.passage).slice(0, 30000) : info.passage,
       needsAudio: list.some((q) => q.area === "listening"),
       image: images[0] ?? null,
       questions: list,

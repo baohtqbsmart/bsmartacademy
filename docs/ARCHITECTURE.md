@@ -1217,3 +1217,23 @@ after the due date or closing, and is not marked late. Archived work cannot be r
 gets a notification.
 
 **Tests:** `tests/db/reopen-work.test.ts`.
+
+## 47. Doing work one question at a time, and formatted texts
+
+`components/shared/question-player.tsx` shows a test (`take-test.tsx`) or an assignment with
+questions (`work-form.tsx`) on the whole screen, one question at a time, drawn on `<body>`. The
+reading text (`ReadingPane`, `Passage`) keeps its own scroll position beside the question, or above
+it on a phone, where the student can also show only one of the two (hidden with CSS, so a recording
+goes on). Numbered gaps `(18) ___` show the chosen answer and lead to their question.
+
+Texts hold `<b>`, `<i>` and `<u>` only (`features/exams/rich.ts`); they are split into parts and
+never rendered as HTML. The Word reader keeps all three and the paragraphs; a PDF tells bold and
+italics from the font name but not underlining, and its paragraphs are worked out from line widths.
+`MarkupTextarea` edits such texts and keeps the formatting of text pasted from Word.
+
+A published test stays frozen, except for formatting: `private.guard_test_questions` and
+`private.guard_test_sections` let an update pass when `private.plain_text` of every text is
+unchanged. "Take the formatting from the Word file" on a test uses this (`restore_test_format`,
+matched in `features/exams/restore.ts`).
+
+**Tests:** `tests/db/text-format.test.ts`, `src/features/exams/parse.test.ts`, `src/features/exams/restore.test.ts`.

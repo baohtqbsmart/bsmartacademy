@@ -55,7 +55,7 @@ export type ExamQuestion = {
   /** The number printed in the file. */
   number: number | null
   type: ExamType
-  /** Text may hold <u>…</u>; gaps are ___. */
+  /** Text may hold <b>, <i> and <u>; gaps are ___. */
   prompt: string
   options: string[]
   /** Indexes of the right options. */

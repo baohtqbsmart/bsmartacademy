@@ -1,6 +1,6 @@
-import { append, BOLD, rich, trim, type Block, type ExamFile, type FileNote, type Rich } from "@/features/exams/rich"
+import { append, BOLD, ITALIC, rich, trim, type Block, type ExamFile, type FileNote, type Rich } from "@/features/exams/rich"
 
-export type PdfPiece = { text: string; x: number; y: number; width: number; height: number; bold: boolean }
+export type PdfPiece = { text: string; x: number; y: number; width: number; height: number; bold: boolean; italic?: boolean }
 
 /** Groups the pieces of one page into lines, top to bottom; reads two-column pages column by column. */
 export function layoutPage(pieces: PdfPiece[], pageWidth: number): Rich[] {
@@ -20,7 +20,7 @@ function layoutColumn(pieces: PdfPiece[]): Rich[] {
     if (row) row.push(piece)
     else rows.push([piece])
   }
-  return rows
+  const lines = rows
     .sort((a, b) => b[0].y - a[0].y)
     .map((row) => {
       const line = rich()
@@ -32,13 +32,36 @@ function layoutColumn(pieces: PdfPiece[]): Rich[] {
           if (gap > size * 1.5) append(line, rich("   "))
           else if (gap > size * 0.25 && !/\s$/.test(line.text) && !/^\s/.test(p.text)) append(line, rich(" "))
         }
-        append(line, rich(p.text, p.bold ? BOLD : 0))
+        append(line, rich(p.text, (p.bold ? BOLD : 0) | (p.italic ? ITALIC : 0)))
         end = p.x + p.width
       }
-      return trim(line)
+      const from = Math.min(...row.map((p) => p.x))
+      return { line: trim(line), from, to: end ?? from, y: row[0].y, size: Math.max(...row.map((p) => p.height || 10)) }
     })
-    .filter((line) => line.text !== "")
+    .filter((l) => l.line.text !== "")
+  // A line that fills the column goes on in the next one: the same paragraph.
+  const left = Math.min(...lines.map((l) => l.from))
+  const right = Math.max(...lines.map((l) => l.to))
+  const out: Rich[] = []
+  lines.forEach((l, i) => {
+    const before = lines[i - 1]
+    const goesOn =
+      before !== undefined &&
+      right - left > before.size * 20 &&
+      before.to >= right - (right - left) * 0.12 &&
+      l.from <= left + l.size &&
+      before.y - l.y <= l.size * 2 &&
+      !STARTS_SOMETHING.test(l.line.text)
+    if (goesOn) {
+      append(out[out.length - 1], rich(" "))
+      append(out[out.length - 1], l.line)
+    } else out.push(l.line)
+  })
+  return out
 }
+
+/** Questions, options, numbered and bulleted points, answers: never the rest of a sentence. */
+const STARTS_SOMETHING = /^(?:câu|question|đáp án|answer|bài|phần|part|section)\s*[\dIVX:.]|^\(?(?:\d{1,3}|[A-Ha-h]|[IVX]+)\s*[.):]|^[-–•+*▪➢]\s/iu
 
 /** Page numbers and running heads repeat on most pages; they are not part of the exam. */
 export function dropRunningLines(pages: Rich[][]): Rich[] {
@@ -88,22 +111,22 @@ export async function readPdf(file: Uint8Array): Promise<ExamFile> {
       // Loads the fonts, whose names tell bold text apart.
       const operators = await page.getOperatorList()
       hasImages ||= operators.fnArray.some((f) => f === pdfjs.OPS.paintImageXObject || f === pdfjs.OPS.paintInlineImageXObject)
-      const bold = new Map<string, boolean>()
-      const isBold = (font: string) => {
-        if (!bold.has(font)) {
+      const names = new Map<string, string>()
+      const fontName = (font: string) => {
+        if (!names.has(font)) {
           let name = ""
           try {
             name = String((page.commonObjs.get(font) as { name?: string } | null)?.name ?? "")
           } catch {
             // Font not loaded: treated as regular.
           }
-          bold.set(font, /bold|black|heavy/i.test(name))
+          names.set(font, name)
         }
-        return bold.get(font)!
+        return names.get(font)!
       }
       const pieces = content.items.flatMap((item) =>
         "str" in item && item.str !== ""
-          ? [{ text: item.str.normalize("NFC").replace(/\u00a0/g, " "), x: item.transform[4], y: item.transform[5], width: item.width, height: item.height || Math.abs(item.transform[3]), bold: isBold(item.fontName) }]
+          ? [{ text: item.str.normalize("NFC").replace(/\u00a0/g, " "), x: item.transform[4], y: item.transform[5], width: item.width, height: item.height || Math.abs(item.transform[3]), bold: /bold|black|heavy/i.test(fontName(item.fontName)), italic: /italic|oblique/i.test(fontName(item.fontName)) }]
           : []
       )
       pages.push(layoutPage(pieces, viewport.width))
@@ -114,7 +137,7 @@ export async function readPdf(file: Uint8Array): Promise<ExamFile> {
   }
   const lines = joinWrapped(dropRunningLines(pages))
   if (lines.reduce((sum, l) => sum + l.text.replace(/\s/g, "").length, 0) < 40 * Math.min(pages.length, 3)) throw new ScannedPdfError()
-  const notes: FileNote[] = ["pdf_underline"]
+  const notes: FileNote[] = ["pdf_underline", "pdf_reading"]
   if (hasImages) notes.push("pdf_images")
   return { blocks: lines.map((line): Block => ({ kind: "line", line })), images: [], source: "pdf", notes }
 }

@@ -6,7 +6,7 @@ import { useState, useTransition } from "react"
 import { useForm, useWatch, type Control } from "react-hook-form"
 
 import { FormAlert } from "@/components/shared/form-alert"
-import { SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
+import { MarkupField, SelectField, TextareaField, TextField } from "@/components/shared/form-fields"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -97,7 +97,7 @@ export function AssignmentForm({ assignmentId, defaultValues, classes, classLock
               options={ASSIGNMENT_SKILLS.map((s) => ({ value: s, label: SKILL_LABELS[s] }))}
             />
             <TextareaField control={control} name="description" label={tr("Description")} rows={2} className="sm:col-span-2" />
-            <TextareaField control={control} name="instructions" label={tr("Instructions for students")} rows={6} className="sm:col-span-2" />
+            <MarkupField control={control} name="instructions" label={tr("Instructions for students")} rows={6} className="sm:col-span-2" />
           </CardContent>
         </Card>
 

@@ -31,6 +31,7 @@ import {
   SKILL_LABELS,
   workStatus,
 } from "@/features/assignments/status"
+import { Passage } from "@/features/exams/components/passage"
 import { can } from "@/lib/auth/permissions"
 import { requireRouteAccess } from "@/lib/auth/session"
 import { formatDateTime } from "@/lib/format"
@@ -111,7 +112,7 @@ export default async function AssignmentPage({ params, searchParams }: PageProps
           {assignment.description && <CardDescription className="whitespace-pre-wrap">{assignment.description}</CardDescription>}
         </CardHeader>
         <CardContent className="grid gap-4">
-          <p className="text-sm whitespace-pre-wrap">{assignment.instructions || t("No instructions.")}</p>
+          {assignment.instructions ? <Passage text={assignment.instructions} className="text-sm" /> : <p className="text-sm">{t("No instructions.")}</p>}
           <div className="grid gap-2">
             <span className="text-sm font-medium">{t("Attachments")}</span>
             <FileList

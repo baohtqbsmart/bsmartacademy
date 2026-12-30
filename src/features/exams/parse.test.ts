@@ -5,7 +5,7 @@ import { readDocx } from "@/features/exams/docx"
 import { gapCount, problemOf, toDatabase, withPoints } from "@/features/exams/exam"
 import { parseExam, readTruthValues } from "@/features/exams/parse"
 import { dropRunningLines, layoutPage, type PdfPiece } from "@/features/exams/pdf"
-import { rich, type Block } from "@/features/exams/rich"
+import { append, BOLD, ITALIC, rich, UNDERLINE, type Block } from "@/features/exams/rich"
 
 // All texts below were written for these tests.
 
@@ -252,6 +252,47 @@ describe("answer lists", () => {
     const wide = parseExam([...base, { kind: "table", rows: [["1", "2"].map(cell), ["B", "A"].map(cell)] }])
     const tall = parseExam([...base, ...lines("ĐÁP ÁN"), { kind: "table", rows: [["1", "B"].map(cell), ["2", "A"].map(cell)] }])
     for (const exam of [wide, tall]) expect(questions(exam).map((q) => q.correct)).toEqual([[1], [0]])
+  })
+})
+
+describe("reading texts", () => {
+  const exam = (): Block[] => {
+    const title = rich("A QUIET TOWN", BOLD)
+    const first = rich("Few people live here. ")
+    append(first, rich("They walk to work.", BOLD))
+    append(first, rich(" It is "))
+    append(first, rich("tiny", UNDERLINE))
+    append(first, rich("."))
+    const last = rich("Visitors like it, too.", ITALIC)
+    append(last, rich(" They come by boat in spring, stay for a week and buy bread, honey and small wooden toys from the two shops near the harbour."))
+    return [
+      ...lines("Read the following passage and choose the best answer to each question."),
+      ...[title, first, last].map((line): Block => ({ kind: "line", line })),
+      ...lines(`Question 1. What is the town like?
+A. big
+B. small
+C. noisy
+D. Listening to songs is popular there.
+Question 2. Who likes it?
+A. visitors
+B. nobody
+C. cats
+D. dogs
+------ THE END ------`),
+    ]
+  }
+
+  it("keep their paragraphs, bold, italics and underlining", () => {
+    const parsed = parseExam(exam())
+    expect(parsed.sections).toHaveLength(1)
+    expect(parsed.sections[0].passage).toBe("<b>A QUIET TOWN</b>\nFew people live here. <b>They walk to work.</b> It is <u>tiny</u>.\n<i>Visitors like it, too.</i> They come by boat in spring, stay for a week and buy bread, honey and small wooden toys from the two shops near the harbour.")
+  })
+
+  it("an option that starts like a heading stays an option, and THE END is no answer", () => {
+    const all = questions(parseExam(exam()))
+    expect(all.map((q) => q.options.length)).toEqual([4, 4])
+    expect(all[0].options[3]).toBe("Listening to songs is popular there.")
+    expect(all[1].options[3]).toBe("dogs")
   })
 })
 

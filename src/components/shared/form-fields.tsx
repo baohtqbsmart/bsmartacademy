@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { MarkupTextarea } from "@/features/exams/components/markup-textarea"
 import { useT } from "@/i18n/client"
 
 // Thin React Hook Form field components used by the module forms.
@@ -41,6 +42,24 @@ export function TextField<T extends FieldValues, TTransformed>({
           <FormControl>
             <Input {...inputProps} {...field} value={field.value ?? ""} />
           </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}
+
+/** A longer text with bold, italics and underlining. */
+export function MarkupField<T extends FieldValues, TTransformed>({ control, name, label, className, rows = 6 }: BaseProps<T, TTransformed> & { rows?: number }) {
+  const t = useT()
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem className={className}>
+          <FormLabel>{t(label)}</FormLabel>
+          <MarkupTextarea rows={rows} name={field.name} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} aria-label={t(label)} />
           <FormMessage />
         </FormItem>
       )}

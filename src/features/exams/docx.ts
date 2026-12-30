@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from "fflate"
 
-import { append, BOLD, COLOUR, imageChar, rich, trim, UNDERLINE, type Block, type ExamFile, type ExamImage, type Rich } from "@/features/exams/rich"
+import { append, BOLD, COLOUR, imageChar, ITALIC, rich, trim, UNDERLINE, type Block, type ExamFile, type ExamImage, type Rich } from "@/features/exams/rich"
 
 // ---------------------------------------------------------------------------
 // A small XML reader: enough for WordprocessingML, and the same in the
@@ -197,11 +197,16 @@ class Numbering {
 
 const isOn = (node: Node | undefined) => node !== undefined && !["0", "false", "none", "off"].includes(value(node) ?? "1")
 
-function runMarks(props: Node | undefined) {
-  if (!props) return 0
+const FORMAT_TAGS = [["w:b", BOLD], ["w:i", ITALIC], ["w:u", UNDERLINE]] as const
+
+/** Bold, italics and underlining of a run; what it does not say itself comes from its style. */
+function runMarks(props: Node | undefined, inherited = 0) {
+  if (!props) return inherited
   let marks = 0
-  if (isOn(child(props, "w:u"))) marks |= UNDERLINE
-  if (isOn(child(props, "w:b"))) marks |= BOLD
+  for (const [name, mark] of FORMAT_TAGS) {
+    const own = child(props, name)
+    if (own ? isOn(own) : inherited & mark) marks |= mark
+  }
   const colour = value(child(props, "w:color"))
   const shade = child(props, "w:shd")?.attrs["w:fill"]
   if (
@@ -252,13 +257,21 @@ export function readDocx(file: Uint8Array): ExamFile {
     return rich(imageChar(images.length - 1))
   }
 
+  /** The formats a paragraph or character style brings along (with the styles it is based on). */
+  function styleMarks(id: string | undefined): number {
+    const chain: Node[] = []
+    for (let style = styles.get(id ?? ""); style && chain.length < 8; style = styles.get(value(child(style, "w:basedOn")) ?? "")) chain.unshift(style)
+    return chain.reduce((marks, style) => runMarks(child(style, "w:rPr"), marks) & (BOLD | ITALIC | UNDERLINE), 0)
+  }
+
   /** Paragraph content as one or more lines (line breaks), plus text boxes found inside. */
   function readInline(node: Node, line: Rich, boxes: Node[], marks = 0) {
     for (const n of node.children) {
       switch (n.name) {
         case "w:r": {
           const props = child(n, "w:rPr")
-          const own = marks | runMarks(props)
+          const character = value(child(props, "w:rStyle"))
+          const own = runMarks(props, marks | (character ? styleMarks(character) : 0))
           const vertical = value(child(props, "w:vertAlign"))
           if (vertical === "superscript" || vertical === "subscript") {
             const text = n.children.filter((c) => c.name === "w:t").map((c) => c.text).join("")
@@ -321,8 +334,9 @@ export function readDocx(file: Uint8Array): ExamFile {
     const line = rich()
     const boxes: Node[] = []
     const label = numberOf(props)
-    if (label) append(line, rich(`${label} `, runMarks(child(props, "w:rPr")) & ~UNDERLINE))
-    readInline(p, line, boxes)
+    const styled = styleMarks(value(child(props, "w:pStyle")))
+    if (label) append(line, rich(`${label} `, runMarks(child(props, "w:rPr"), styled) & ~UNDERLINE))
+    readInline(p, line, boxes, styled)
     const lines: Rich[] = []
     let from = 0
     for (let i = 0; i <= line.text.length; i++) {

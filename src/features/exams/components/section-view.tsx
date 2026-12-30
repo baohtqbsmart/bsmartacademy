@@ -1,6 +1,7 @@
 "use client"
 
 import { ExamText } from "@/features/exams/components/exam-text"
+import { Passage } from "@/features/exams/components/passage"
 import { useT } from "@/i18n/client"
 
 export type SectionData = {
@@ -34,8 +35,8 @@ export function SectionView({ section }: { section: SectionData }) {
         <img src={section.imageUrl} alt="" className="max-h-96 rounded-md border" />
       )}
       {section.passage && (
-        <div className="max-h-[60vh] overflow-y-auto rounded-md border bg-background p-4 leading-7 whitespace-pre-wrap">
-          <ExamText>{section.passage}</ExamText>
+        <div className="max-h-[60vh] overflow-y-auto rounded-md border bg-background p-4">
+          <Passage text={section.passage} />
         </div>
       )}
     </div>

@@ -137,7 +137,7 @@ export function resultSheets(
         const answer = answers.get(`${a.id} ${q.id}`)
         const given = answer ? describeResponse(q.question_type, asContent(q.content), asResponse(answer.response)) : null
         const isWords = q.question_type === "true_false"
-        return [given === null ? "" : isWords ? translated(given) : plainText(given), answer && !answer.needs_review ? Number(answer.score ?? 0) : null]
+        return [given === null ? "" : isWords ? translated(given) : q.question_type === "multiple_choice" || q.question_type === "multiple_response" ? plainText(given) : given, answer && !answer.needs_review ? Number(answer.score ?? 0) : null]
       }),
     ]),
   ]

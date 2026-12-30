@@ -20,6 +20,7 @@ import extra from "./vi/extra"
 import exams from "./vi/exams"
 import leaveGuard from "./vi/leave-guard"
 import tuitionRates from "./vi/tuition-rates"
+import player from "./vi/player"
 import reopen from "./vi/reopen"
 import sampleAccounts from "./vi/sample-accounts"
 import backup from "./vi/backup"
@@ -59,4 +60,5 @@ export const vi: Readonly<Record<string, string>> = {
   ...sampleAccounts,
   ...tuitionRates,
   ...reopen,
+  ...player,
 }

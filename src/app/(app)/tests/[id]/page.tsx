@@ -17,6 +17,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { routes, testAttemptPath, testEditPath, testExportPath, testPath, testTakePath } from "@/config/routes"
 import { listBankQuestions } from "@/features/question-bank/server/bank-service"
 import { FileUploader } from "@/features/assignments/components/file-uploader"
+import { RestoreFormat } from "@/features/exams/components/restore-format"
 import { SectionView } from "@/features/exams/components/section-view"
 import { areaLabel, SCHEME_LABELS } from "@/features/exams/exam"
 import { listSections } from "@/features/exams/server/exam-service"
@@ -26,6 +27,7 @@ import { ScoreDistributionChart } from "@/features/tests/components/score-chart"
 import { QuestionPicker, TestLifecycle, TestQuestionControls } from "@/features/tests/components/test-builder"
 import { AttemptStatusText, LeaveNote, ReopenedNote, TestStatusBadge } from "@/features/tests/components/test-status-badge"
 import {
+  asContent,
   attemptLimit,
   bestAttempts,
   CEFR_LABELS,
@@ -205,6 +207,15 @@ async function QuestionsView({ test, isEditor }: { test: TestDetail; isEditor: b
           )}
         </CardHeader>
         <CardContent>
+          {isEditor && sections.length > 0 && test.status !== "archived" && (
+            <div className="mb-4">
+              <RestoreFormat
+                testId={test.id}
+                sections={sections.map((s) => ({ id: s.id, passage: s.passage }))}
+                questions={questions.map((q) => ({ id: q.id, prompt: q.prompt, content: asContent(q.content) }))}
+              />
+            </div>
+          )}
           {questions.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("No questions yet.")}</p>
           ) : (

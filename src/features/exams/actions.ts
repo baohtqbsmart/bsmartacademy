@@ -5,8 +5,8 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { routes } from "@/config/routes"
-import { createExamSchema, deleteTestSchema, essaySchema, examMediaSchema } from "@/features/exams/schemas"
-import { createExam, deleteTest, setExamMedia } from "@/features/exams/server/exam-service"
+import { createExamSchema, deleteTestSchema, essaySchema, examMediaSchema, restoreFormatSchema } from "@/features/exams/schemas"
+import { createExam, deleteTest, restoreTestFormat, setExamMedia } from "@/features/exams/server/exam-service"
 import { enableMarking, markEssay } from "@/features/exams/server/grading-service"
 import { runAction } from "@/lib/action"
 import { requirePermission } from "@/lib/auth/session"
@@ -23,6 +23,14 @@ export async function setExamMediaAction(input: unknown) {
   return runAction(examMediaSchema, input, async (data) => {
     await requirePermission("tests.write")
     await setExamMedia(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function restoreFormatAction(input: unknown) {
+  return runAction(restoreFormatSchema, input, async (data) => {
+    await requirePermission("tests.write")
+    await restoreTestFormat(await createClient(), data)
     refresh()
   })
 }
