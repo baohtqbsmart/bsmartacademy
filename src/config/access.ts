@@ -135,6 +135,8 @@ export const routeAccess = {
   [routes.receipt]: { permission: "tuition.read" },
   [routes.studentReceipts]: { permission: "tuition.read" },
   [routes.tuitionPlans]: { permission: "tuition.read", scopes: ["all"] },
+  // Monthly fees, scholarships and the month's invoices.
+  [routes.tuitionMonthly]: { permission: "tuition.read", scopes: ["all"] },
   [routes.tuitionStudents]: { permission: "tuition.read", scopes: ["all"] },
   [routes.invoices]: { permission: "tuition.read", scopes: ["all"] },
   [routes.invoiceDetail]: { permission: "tuition.read", scopes: ["all"] },

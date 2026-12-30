@@ -393,6 +393,7 @@ describe("direct URL access per role", () => {
     routes.payments,
     routes.tuitionReports,
     routes.tuitionDebts,
+    routes.tuitionMonthly,
     routes.finance,
     routes.expenses,
     routes.teacherPay,

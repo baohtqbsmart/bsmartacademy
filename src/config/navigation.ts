@@ -118,6 +118,7 @@ export const navigation: NavSection[] = [
     icon: WalletIcon,
     items: [
       { title: "Tuition", href: routes.tuition, icon: WalletIcon },
+      { title: "Monthly tuition", href: routes.tuitionMonthly, icon: CalendarDaysIcon },
       { title: "Student tuition", href: routes.tuitionStudents, icon: ReceiptTextIcon },
       { title: "Overdue & reminders", href: routes.tuitionDebts, icon: AlarmClockIcon },
       { title: "Invoices", href: routes.invoices, icon: FileTextIcon },

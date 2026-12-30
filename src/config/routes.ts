@@ -103,6 +103,7 @@ export const routes = {
   receipt: "/tuition/payments/[id]/receipt",
   studentReceipts: "/tuition/receipts/[studentId]",
   tuitionReports: "/tuition/reports",
+  tuitionMonthly: "/tuition/monthly",
   tuitionDebts: "/tuition/debts",
   finance: "/finance",
   expenses: "/finance/expenses",

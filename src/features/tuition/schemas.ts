@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { RATE_KINDS } from "@/features/tuition/rates"
 import { codeField, moneyField, optionalText, optionalUuid, requiredText } from "@/lib/validation"
 
 export const PAYMENT_SCHEDULES = ["one_time", "monthly", "quarterly"] as const
@@ -115,3 +116,45 @@ export const reportTransferSchema = z.object({
 })
 export const acceptTransferSchema = z.object({ claimId: z.uuid() })
 export const rejectTransferSchema = z.object({ claimId: z.uuid(), reason: reasonSchema })
+
+// ---- Monthly fees ----------------------------------------------------------------
+
+const month = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/, "Enter a valid date.")
+const toPercent = (value: unknown) => String(value ?? "").trim().replace(",", ".")
+const percentField = (min: number) =>
+  z
+    .union([z.string(), z.number()])
+    .transform(toPercent)
+    .refine((v) => /^\d+(\.\d{1,2})?$/.test(v) && Number(v) >= min && Number(v) <= 100, `Enter a percentage between ${min} and 100.`)
+    .transform(Number)
+
+export const tuitionRateSchema = z
+  .object({
+    target: z.enum(["class", "student"]),
+    classId: optionalUuid,
+    studentId: optionalUuid,
+    kind: z.enum(RATE_KINDS),
+    amount: z.union([z.string(), z.number()]),
+    percent: z.union([z.string(), z.number()]),
+    fromMonth: month,
+    reason: optionalText(300),
+    changeUnpaid: z.boolean(),
+  })
+  .refine((v) => v.target === "student" || v.classId, { message: "Choose a class.", path: ["classId"] })
+  .refine((v) => v.target === "class" || v.studentId, { message: "Choose a student.", path: ["studentId"] })
+  .transform((v, ctx) => {
+    // Only the field that is used has to be right.
+    const amount = v.kind === "fee" ? moneyField("Amount").safeParse(v.amount) : null
+    const percent = v.kind === "scholarship" ? percentField(1).safeParse(v.percent) : null
+    if (amount && !amount.success) ctx.addIssue({ code: "custom", path: ["amount"], message: amount.error.issues[0].message })
+    if (percent && !percent.success) ctx.addIssue({ code: "custom", path: ["percent"], message: percent.error.issues[0].message })
+    return { ...v, studentId: v.target === "class" ? null : v.studentId, amount: amount?.data ?? null, percent: percent?.data ?? null }
+  })
+
+export const subjectDiscountSchema = z.object({ two: percentField(0), three: percentField(0), four: percentField(0), five: percentField(0) })
+
+export const issueMonthSchema = z.object({
+  month,
+  dueOn: isoDate,
+  items: z.array(z.object({ studentId: z.uuid(), classId: z.uuid(), fee: z.number().int().positive() })).min(1, "Choose a student.").max(1000),
+})

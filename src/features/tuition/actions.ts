@@ -11,6 +11,7 @@ import {
   discountRuleSchema,
   extensionSchema,
   invoiceSchema,
+  issueMonthSchema,
   outsidePaymentSchema,
   planIdSchema,
   planSchema,
@@ -18,6 +19,8 @@ import {
   rejectTransferSchema,
   remindSchema,
   reportTransferSchema,
+  subjectDiscountSchema,
+  tuitionRateSchema,
   tuitionSettingsSchema,
   voidInvoiceSchema,
   voidPaymentSchema,
@@ -31,6 +34,7 @@ import {
 } from "@/features/tuition/server/followup-service"
 import { createInvoice, voidInvoice } from "@/features/tuition/server/invoice-service"
 import { recordOutsidePayment, voidPayment } from "@/features/tuition/server/payment-service"
+import { issueMonth, saveSubjectDiscounts, setTuitionRate } from "@/features/tuition/server/rate-service"
 import {
   assignTuition,
   cancelTuition,
@@ -136,6 +140,35 @@ export async function voidPaymentAction(input: unknown) {
     await requirePermission("payments.write")
     await voidPayment(await createClient(), paymentId, reason)
     refresh()
+  })
+}
+
+// ---- Monthly fees --------------------------------------------------------------
+
+/** A class fee, a student's own fee or a scholarship. Returns what happened to unpaid invoices. */
+export async function setTuitionRateAction(input: unknown) {
+  return runAction(tuitionRateSchema, input, async (data) => {
+    await requirePermission("tuition.write")
+    const result = await setTuitionRate(await createClient(), data)
+    refresh()
+    return result
+  })
+}
+
+export async function saveSubjectDiscountsAction(input: unknown) {
+  return runAction(subjectDiscountSchema, input, async (data) => {
+    await requirePermission("tuition.write")
+    await saveSubjectDiscounts(await createClient(), data)
+    refresh()
+  })
+}
+
+export async function issueMonthAction(input: unknown) {
+  return runAction(issueMonthSchema, input, async (data) => {
+    await requirePermission("tuition.write")
+    const made = await issueMonth(await createClient(), data)
+    refresh()
+    return made
   })
 }
 

@@ -36,6 +36,10 @@ import { STUDENT_TABS, parseStudentTab } from "@/features/students/profile-tabs"
 import { listFeedback } from "@/features/students/server/feedback-service"
 import { getStudentProfile } from "@/features/students/server/student-service"
 import { AssignTuitionDialog } from "@/features/tuition/components/tuition-dialogs"
+import { RateDialog } from "@/features/tuition/components/rate-dialogs"
+import { RateList } from "@/features/tuition/components/rate-list"
+import { billingMonth } from "@/features/tuition/rates"
+import { listRateClasses, listTuitionRates } from "@/features/tuition/server/rate-service"
 import { TuitionOverview } from "@/features/tuition/components/tuition-overview"
 import { loadTuitionOverview } from "@/features/tuition/server/overview-service"
 import { listDiscountRules, listPlans } from "@/features/tuition/server/tuition-service"
@@ -78,7 +82,7 @@ export default async function StudentProfilePage({ params, searchParams }: PageP
   const showAttendance = tab === "attendance" && can(user.permissions, "attendance.read")
   const assignmentViewer = can(user.permissions, "assignments.read", ["all", "assigned"]) ? "staff" : "family"
 
-  const [photoUrl, parentOptions, classOptions, feedback, tuition, tuitionPlans, tuitionRules, attendance, absenceAlerts, work, tests] = await Promise.all([
+  const [photoUrl, parentOptions, classOptions, feedback, tuition, tuitionPlans, tuitionRules, tuitionRates, rateClasses, attendance, absenceAlerts, work, tests] = await Promise.all([
     createSignedUrl(db, BUCKETS.studentPhotos, student.avatar_path),
     canEditStudent && tab === "overview" ? listParentOptions(db) : [],
     needsClassOptions ? listOpenClasses(db) : [],
@@ -86,6 +90,8 @@ export default async function StudentProfilePage({ params, searchParams }: PageP
     tab === "tuition" && canSeeTuition ? loadTuitionOverview(db, student.id) : null,
     tab === "tuition" && canAssignTuition ? listPlans(db) : [],
     tab === "tuition" && canAssignTuition ? listDiscountRules(db) : [],
+    tab === "tuition" && canAssignTuition ? listTuitionRates(db, { studentId: student.id }) : [],
+    tab === "tuition" && canAssignTuition ? listRateClasses(db) : [],
     showAttendance
       ? listAttendanceHistory(db, { studentId: student.id, from: addDays(todayInAcademy(), 1 - STUDENT_ATTENDANCE_DAYS) })
       : [],
@@ -188,7 +194,18 @@ export default async function StudentProfilePage({ params, searchParams }: PageP
         (tuition ? (
           <div className="grid gap-4">
             {canAssignTuition && (
-              <div>
+              <div className="flex flex-wrap gap-2">
+                <RateDialog
+                  trigger={
+                    <Button>
+                      <PencilIcon aria-hidden /> {tr("Scholarship or own fee")}
+                    </Button>
+                  }
+                  classes={rateClasses.filter((c) => student.enrollments.some((e) => e.class?.id === c.id && e.status === "active")).map((c) => ({ id: c.id, label: `${c.code} · ${c.name}` }))}
+                  month={billingMonth(todayInAcademy())}
+                  studentId={student.id}
+                  studentName={student.full_name}
+                />
                 <AssignTuitionDialog
                   fixedStudentId={student.id}
                   students={[]}
@@ -200,6 +217,12 @@ export default async function StudentProfilePage({ params, searchParams }: PageP
                     .map((r) => ({ id: r.id, label: r.name, planId: r.plan_id, kind: r.kind, value: r.value }))}
                 />
               </div>
+            )}
+            {tuitionRates.length > 0 && (
+              <section className="grid gap-2">
+                <h2 className="font-semibold">{tr("Scholarships and changed fees")}</h2>
+                <RateList rates={tuitionRates} showStudent={false} />
+              </section>
             )}
             <TuitionOverview
               {...tuition}

@@ -37,6 +37,7 @@ const ACTION_LABELS: Record<string, string> = {
   "permission.revoked": "Permission revoked",
   "payment.recorded": "Payment recorded",
   "payment.voided": "Payment voided",
+  "tuition.rate_set": "Tuition changed",
   "invoice.voided": "Invoice voided",
   "content.visibility_changed": "Website visibility changed",
   "article.published": "Article published",

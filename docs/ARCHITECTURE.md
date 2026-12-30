@@ -1189,3 +1189,17 @@ the attempt page show the count. Another window beside a test that stays visible
 a browser reports only that the page is hidden. Assignments (homework) are not watched.
 
 **Tests:** `tests/db/leave-guard.test.ts`.
+
+## 45. Monthly fees, scholarships and changed fees
+
+`/tuition/monthly` lists every active student and class of one month with the fee, and makes that
+month's invoices (`monthly_tuition`, `issue_monthly_tuition`; a student is billed once per course
+and month). The fee (`private.monthly_fee`) is the student's own fee or scholarship, else the class
+fee (both in `tuition_rates`, valid from a month on; the latest month counts), else the course's
+monthly plan (amount / months). The discount for several subjects
+(`tuition_settings.subject_discounts`, by number of subjects) comes off the class fee; with a
+scholarship the higher percentage counts, never both. A full scholarship makes no invoice, so there
+is no debt, reminder, pause, revenue or teacher share. `set_tuition_rate` may also replace unpaid
+monthly invoices (void and make again); one with a payment or a reported transfer never changes.
+
+**Tests:** `tests/db/tuition-rates.test.ts`, `src/features/tuition/rates.test.ts`.

@@ -21,6 +21,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      tuition_rates: {
+        Row: {
+          id: string
+          class_id: string | null
+          student_id: string | null
+          kind: string
+          amount: number | null
+          percent: number | null
+          from_month: string
+          reason: string | null
+          created_by: string | null
+          created_by_name: string
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: [
+          {
+            foreignKeyName: "tuition_rates_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tuition_rates_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tuition_settings: {
         Row: {
           bank_account: string | null
@@ -31,6 +64,7 @@ export type Database = {
           pause_after_months: number
           pause_enabled: boolean
           pause_from: string
+          subject_discounts: number[]
           updated_at: string
         }
         Insert: {
@@ -42,6 +76,7 @@ export type Database = {
           pause_after_months?: number
           pause_enabled?: boolean
           pause_from?: string
+          subject_discounts?: number[]
           updated_at?: string
         }
         Update: {
@@ -53,6 +88,7 @@ export type Database = {
           pause_after_months?: number
           pause_enabled?: boolean
           pause_from?: string
+          subject_discounts?: number[]
           updated_at?: string
         }
         Relationships: []
@@ -3639,6 +3675,42 @@ export type Database = {
           student_id: string
           student_name: string
         }[]
+      }
+      monthly_tuition: {
+        Args: { target_month: string }
+        Returns: {
+          student_id: string
+          student_name: string
+          student_code: string
+          class_id: string
+          class_code: string
+          class_name: string
+          base: number | null
+          subjects: number
+          kind: string
+          percent: number
+          fee: number | null
+          reason: string | null
+          has_plan: boolean
+          invoiced: number | null
+          paid: number | null
+          other_charge: boolean
+          previous_amount: number | null
+        }[]
+      }
+      issue_monthly_tuition: { Args: { target_month: string; due_on: string; items: Json }; Returns: number }
+      set_tuition_rate: {
+        Args: {
+          target_class: string | null
+          target_student: string | null
+          rate_kind: string
+          new_amount: number | null
+          new_percent: number | null
+          start_month: string
+          rate_reason: string | null
+          change_unpaid: boolean
+        }
+        Returns: { changed: number; removed: number; kept: number }[]
       }
       tuition_debtors: {
         Args: never
